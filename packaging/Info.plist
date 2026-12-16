@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Glidepair</string>
+<key>CFBundleDisplayName</key><string>Glidepair</string>
+<key>CFBundleIdentifier</key><string>local.glidepair.desktop</string>
+<key>CFBundleExecutable</key><string>Glidepair</string>
+<key>CFBundleIconFile</key><string>Glidepair.icns</string>
+<key>CFBundleShortVersionString</key><string>0.4.0</string>
+<key>CFBundleVersion</key><string>5</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSAppTransportSecurity</key><dict><key>NSExceptionDomains</key><dict><key>127.0.0.1</key><dict><key>NSExceptionAllowsInsecureHTTPLoads</key><true/></dict></dict></dict>
+<key>NSLocalNetworkUsageDescription</key><string>Find your Windows PC and connect directly to the device you approve.</string>
+<key>NSInputMonitoringUsageDescription</key><string>Move your pointer and keyboard to your paired PC when you cross the shared edge.</string>
+<key>NSAccessibilityUsageDescription</key><string>Apply mouse and keyboard events while you allow control.</string>
+<key>NSScreenCaptureUsageDescription</key><string>Share your primary display with your paired computer when you choose Share.</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>LSUIElement</key><true/>
+</dict></plist>

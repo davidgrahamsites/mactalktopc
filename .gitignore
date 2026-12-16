@@ -1,0 +1,27 @@
+# Build output remains on the two desktops.
+/release/*
+!/release/CONTEXT.md
+/Glidepair
+/Glidepair.exe
+/edges
+/edges.exe
+*.test
+*.test.exe
+*.prof
+*.out
+.DS_Store
+._*
+Thumbs.db
+__pycache__/
+*.pyc
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+*.pem
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.log

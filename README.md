@@ -1,0 +1,124 @@
+# Glidepair
+
+Use one mouse and keyboard with your M1 Mac and Windows 11 PC. Keep both Codex jobs running in their own workspaces. See the [desk preview](evidence/desk.png) for a simulated pair.
+
+## Start from source
+
+Read the [Windows Codex handoff](WINDOWS-CODEX.md) for the Windows build and the latest test checklist. Use the mac branch on the Mac and the windows branch on the PC. Both branches contain the full project.
+
+Run `./packaging/build.sh` on Apple silicon with Xcode command line tools and Go installed. The script makes both apps in `release/` and checks their icons. Build outputs stay local.
+
+## Connect
+
+1. Open `release/Glidepair.app` on the Mac.
+2. Choose **Start download link** on the Mac if no address is shown.
+3. Enter the displayed HTTP address in the address bar on your Windows 11 x64 PC.
+4. Run the downloaded **Glidepair.exe**. Keep both computers on the same private IPv4 subnet. Enter the Mac IPv4 address or paste the download link in the Windows panel if discovery fails.
+5. Check all four groups of the code on both screens. Choose **Codes match** on each computer only if the groups agree.
+6. Select **Check access** on the Mac. Allow Accessibility and Input Monitoring for Glidepair in System Settings when prompted. Check access again if the second permission is still missing.
+7. Choose **Allow control** on each computer. This gives the other computer access to the unlocked desktop. Use it only with a computer you trust.
+
+Both apps use the default browser for the local control panel. Keep the app running. Reopen the panel from the Mac menu bar or Windows notification area. Closing the tab leaves the connector running. Use **Quit Glidepair** to close it.
+
+The Mac package is locally signed. The Windows executable is unsigned. Both are development builds. Keep existing OS security protections in place. If a managed computer blocks the app, use a signed release approved by the administrator.
+
+## Open Messages
+
+1. Run the updated Glidepair app on each computer. Put both on the same private Wi-Fi network. Check the pairing code on both displays if asked.
+2. Choose **Messages** in the panel, Mac menu bar or Windows tray. Mac opens a WebKit window. Windows uses an Edge app window when available. The default browser is the fallback.
+3. Choose **+ New**. Enter a thread name such as **Windows build**. Send the first post to share the conversation.
+4. Press Enter to send text or a link. Press Shift+Enter for a new line. Choose **Reply** to quote a post. Select the quote to jump to the original. A link opens only when you select it.
+5. Attach, drop or paste one file into the selected conversation. Choose **Send**. Wait for preparation to finish before quitting. Leave room for one private copy on the sender. Each file can be up to 8 GiB. Up to eight offers can be open in each direction.
+6. On the receiving computer, choose **Save** in the thread. The file content starts crossing the network only after Save. Choose **Decline** to skip it.
+7. Choose **Open folder** after verification. Check **Downloads → Glidepair Inbox**. An existing name gets a number. Use **Pause**, **Resume**, **Retry** or **Cancel** on the receiving card. Cancel preserves completed files.
+
+The window can stay closed after Send. Keep Glidepair running on both machines for delivery. After the first connection between updated versions, offline messages queue for the same pair. A partial download resumes from a verified block when possible. If the card says to check the destination, check for a completed file before choosing Retry.
+
+Messages uses the paired local connection. It works independently of screen sharing and input permission. No Bluetooth or cloud relay is used. Messages and transfer records stay in the local user profile. History uses SQLite without separate database encryption. Forget retires the queue and hides the old conversation history. It leaves the old database on disk. Protect the local account.
+
+## Copy and paste both ways
+
+1. Run Glidepair 0.4.0 on both computers. Check the version under **Details**.
+2. Open **Desk** on the Mac and the PC. Under **Mac ↔ Windows clipboard**, turn on the switch on each computer.
+3. Copy text or a link with **Ctrl+C** on Windows. Paste on the Mac with **⌘V**.
+4. Copy with **⌘C** on the Mac. Paste on Windows with **Ctrl+V**.
+
+Glidepair remembers both choices for this pair. Only new copies cross the network. Sharing pauses while a computer is locked or disconnected. Unlocking or reconnecting does not send the previous clipboard. Turn off either switch to stop sharing. Forget clears the saved choice. Clipboard sharing works independently of control and screen sharing.
+
+Plain text and links can be up to 8 KiB. Each new copy replaces the other clipboard. Glidepair skips protected items and unrecognized formats. Passwords copied as ordinary text can still transfer. Switch sharing off before copying private information.
+
+### Paste an image or files
+
+1. Enable **Share images and files** on the Mac and PC. This separate choice starts off. Each new copy starts a transfer immediately.
+2. Copy a screenshot or an image in an editor. To copy files, select up to 32 local files in Finder or File Explorer. Use Copy. ZIP a folder before copying it.
+3. Wait for **Ready to paste** on Desk. Paste an image into an editor. Paste files into a folder on the receiving computer. Press Command+V on Mac or Ctrl+V on Windows.
+4. Choose **Cancel transfer** to stop a pending copy. Turn off the lower switch to keep text sharing only.
+
+An image can contain up to 40 million pixels and 64 MiB of PNG data. One file selection can total up to 8 GiB. Skip network shares, shortcuts to remote storage and cloud placeholders. Temporary files stay in the local app cache. The app keeps the current selection and at most three earlier, unchanged copies for up to an hour. Paste files into your chosen folder before quitting. Clipboard copies do not create Messages posts. Use Messages to let the other person choose Save first.
+
+## Download from your Mac
+
+Keep `Glidepair.exe` beside `Glidepair.app` on the Mac. The Mac checks that the file belongs to this release. The link shares just that file over HTTP on TCP port 8787 for up to two hours. Anyone on that private subnet can download it while the link is active. Use a trusted network. The link does not grant desktop access.
+
+Choose **Stop link** to close it early. If the Mac changes networks, stop and restart the link. The controls are also on **Details**. If a hotspot isolates clients, use a Wi-Fi network that allows the two computers to reach each other.
+
+The Windows app is unsigned. Compare the hash shown on the Mac against this PowerShell result before running the file. Adjust the filename if your browser renamed it.
+
+```powershell
+Get-FileHash -Algorithm SHA256 "$HOME\Downloads\Glidepair.exe"
+```
+
+## Move across
+
+- Put Windows on the right of the Mac. Select **Swap sides** on the Mac if your PC is on the left. Allow control again after changing sides.
+- Move beyond the outside edge toward the other computer. Move back through the same edge to return. There is no dwell delay. The keyboard follows the pointer.
+- Release keys and mouse buttons before switching. A drag stays on its original computer. Send a file in **Messages**.
+- Each computer keeps its own monitor layout. One outermost vertical edge on each connects the computers. For tied edges, Glidepair prefers the primary display, then a stable display ID. A halfway crossing lands halfway down the destination. Internal monitor boundaries stay local.
+- Check **Details** after plugging in HDMI or changing display resolution. Allow control again when the map is correct. A lock, sleep, link loss or local takeover can also disarm input.
+- Press **Esc** while driving the other desktop to return control. Select **Stop** in the panel or **Stop control and sharing** in the native menu to stop both. Use **Details → Forget computer** to remove the remembered peer. Forget on both to clear both saved identities.
+
+## Run two Codex jobs
+
+1. Check out the same starting commit in two separate local Git clones. Keep live checkouts outside synced folders.
+2. Open one local Codex session on the Mac. Give it the `mac` branch and Mac-specific files.
+3. Open another local Codex session on the PC. Give it the `windows` branch and Windows-specific files.
+4. Assign changes to shared interfaces to just one session at a time. Record the agreed inputs and outputs in the project.
+5. Give each job a short label on the Desk tab. These labels are manual. Each Codex session keeps its own prompts, approvals, files and credentials.
+6. Review the two changes and run the native tests on each computer. Merge from one integration checkout.
+
+A Git remote is optional. For an offline handoff, use a Git bundle containing the intended commits. Verify it in the receiving clone before fetching a new review branch. For example, start both clones at the same commit. Name that base tag `desk-base` on the sender and use `windows-work` as the source branch. Run these commands in the sender's checkout.
+
+```sh
+git bundle create windows.bundle desk-base..windows-work
+git bundle list-heads windows.bundle
+```
+
+Review the bundle contents. Attach it in **Messages**. Choose Save on the other computer. Run the next commands in the receiving checkout. Adjust the file path if needed.
+
+```sh
+git bundle verify "$HOME/Downloads/Glidepair Inbox/windows.bundle"
+git fetch "$HOME/Downloads/Glidepair Inbox/windows.bundle" windows-work:refs/heads/review-windows
+git diff HEAD...review-windows
+```
+
+These commands create a review branch. They do not merge it. See [Git bundle](https://git-scm.com/docs/git-bundle) and [Codex worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees). Codex needs its own service access.
+
+## Use Skydive
+
+Open the Mac panel. Start [Skydive in ChatGPT](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) on an eligible account. Try “In Glidepair, open Details and read the two display sizes.” Then try “Show me which computer has control.” Verify the named target before sending work. Handle permissions, pairing and Codex approvals yourself.
+
+Skydive can see what is displayed on the Mac. This can include a Windows preview. Close private windows first. Glidepair connects over the LAN. Skydive uses OpenAI services separately. There is no direct Skydive API integration or Windows Skydive client in this build.
+
+## View and exchange
+
+- Open **Screens** on the host. Choose **Share screen**. On the Mac, allow screen recording when prompted. Retry after granting access. Open **Screens** on the other computer. Only the primary display streams. Both input grants are required for viewer clicks. Use the shared edge for keyboard control. This is a periodic JPEG preview without audio.
+- Use **Send** for one file up to 32 MiB or plain text up to 16 KiB. Accept or decline on the receiver. Files arrive in **Downloads → Glidepair Inbox**. Duplicate filenames receive a number. Use Messages for threads and larger files.
+- The two named requests open the receiver's panel or inbox after acceptance. No arbitrary shell command is offered. An interrupted legacy Send item needs a new offer. Stopping input and screen sharing does not cancel a completed or accepted transfer. Quit to break the connection.
+
+## Troubleshoot
+
+If Windows reports different subnets, compare the Mac address with **This PC** under Connect. For a /24 mask (255.255.255.0), the first three numbers must match. Join the same private Wi-Fi or connect Ethernet to that router. Check guest isolation and VPN routing. Leave address assignment automatic. Restart the Mac download link if the Mac changes networks.
+
+Check that the Mac allows local network access. Check that the app can communicate on the private network. Discovery uses UDP 49172. The PC connects to the Mac over TCP 49172. The browser uses loopback port 49173. No router changes are needed. Guest network isolation can prevent a connection. Login screens, protected windows, elevation prompts and some system shortcuts remain local.
+
+See [Messages checks](evidence/messages-build.md), [build checks](evidence/checks.md), [handoff](HANDOFF.md) and [architecture](CONTEXT.md).

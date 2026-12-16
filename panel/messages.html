@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Glidepair Messages</title>
+  <link rel="icon" href="/icon.png">
+  <link rel="stylesheet" href="messages.css">
+  <script type="module" src="messages.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="row"><img src="icon.png" width="32" height="32" alt=""><strong>Glidepair Messages</strong></div>
+    <div id="online" role="status">Connecting</div>
+  </header>
+  <div id="notice" role="status" hidden></div>
+  <div class="shell" id="shell" hidden>
+    <aside aria-labelledby="heading">
+      <div class="row between">
+        <h1 id="heading">Conversations</h1>
+        <button id="new" title="New conversation" aria-label="New conversation">+</button>
+      </div>
+      <input id="search" aria-label="Find a thread" type="search" placeholder="Find a thread" autocomplete="off">
+      <nav class="list" id="list" aria-label="Conversations"></nav>
+      <div id="pair"></div>
+    </aside>
+    <section class="chat" id="chat" aria-labelledby="title">
+      <div id="bar" class="row">
+        <button id="back" aria-label="Conversations">‹ Threads</button>
+        <div><h2 id="title" class="clip"></h2><small id="subtitle"></small></div>
+        <button id="addnew" title="New conversation">+ New</button>
+      </div>
+      <div id="log" class="log" role="log" aria-label="Thread messages" tabindex="0"></div>
+      <button id="latest" hidden>Latest ↓</button>
+      <form class="compose" id="composer">
+        <div id="chips"></div>
+        <div class="row">
+          <input type="file" id="file" hidden>
+          <button type="button" id="attach" title="Attach a file up to 8 GiB" aria-label="Attach a file">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M20 11 10 21a6 6 0 0 1-8-8L13 2a4.5 4.5 0 0 1 6.4 6.4L9 19a3 3 0 0 1-4-4l9-9"/>
+            </svg>
+          </button>
+          <textarea id="draft" aria-label="Message or link" rows="1" placeholder="Message or link" maxlength="8192"></textarea>
+          <button class="primary" id="send" type="submit" disabled>Send</button>
+        </div>
+      </form>
+    </section>
+  </div>
+  <footer>
+    <span id="note" role="status"></span>
+    <button id="stop" title="Stop control and screen sharing">Stop control</button>
+  </footer>
+  <div id="error" role="alert" hidden></div>
+</main>
+<dialog id="naming" aria-labelledby="dialogtitle">
+  <form method="dialog" id="create">
+    <h2 id="dialogtitle">New conversation</h2>
+    <input maxlength="48" id="name" placeholder="Project or topic" aria-label="Thread name" required autocomplete="off">
+    <div class="row between">
+      <button type="button" id="cancel">Cancel</button>
+      <button class="primary" value="create">Create thread</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

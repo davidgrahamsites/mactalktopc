@@ -1,0 +1,64 @@
+# Connector decisions
+
+## 2026-12-15 • User scope
+
+- Connect macOS and Windows in both directions on the same local network.
+- Support all three uses in the first release. View and control a remote screen. Use one mouse and keyboard across two physical screens. Send files, text and specific app actions.
+- Plan with four Five Times Plus Plus rounds and two Five Times Plus loops using the Alien Method.
+- Use ICM. Keep the UI, domain rules, adapters and storage separate. Check each working folder. Include and verify real platform icons in any app release. Keep the verified current build only.
+
+## Planning interpretation
+
+The installed Plan Five Times Plus method supplies four separate rounds. Each adds an independent failure review before the three-person panel. No distinct Plus Plus skill appeared in the skill folders. The two science loops use Five Times Skill Plus. All technical choices in this workspace remain proposals. No device access, installation or live experiment is part of this planning run.
+
+## 2026-12-15 • User priority
+
+The two computers belong to one person. Both must be usable for simultaneous Codex work on the Windows and macOS versions of one product. Put switching and parallel development first. Keep the other requested LAN functions in scope. No fleet or third-party access is needed.
+
+## 2026-12-15 • Systems and requested service
+
+- Use an M1 Mac and Windows 11.
+- Include the service the user called “skydive”. Verify which service before choosing a storage or control role.
+
+## 2026-12-15 • Build order
+
+- Use OpenAI Skydive on the M1 Mac as the proposed voice surface. Check access and limits. Do not assume a Windows client.
+- After the first six rounds, run two more Alien Method Five Times Plus loops and two more Five Times Plus loops. Then complete ICM contracts, build both applications, and use two Five Times Plus loops to improve the build.
+
+## 2026-12-15 • Desk behavior
+
+- Make setup simple. Switch quickly and automatically at a screen edge. Move from the Mac to the PC and back without clicking.
+- Handle resolution differences, extra monitors and an HDMI change. Keep local monitor boundaries local.
+- Use a fast native implementation. Interpret “goose” as Go. Use Go, C with macOS system frameworks and Windows APIs.
+
+## 2026-12-15 • Windows download
+
+The user wants to open a link on Windows and download Glidepair directly from the Mac on the same network. Serve only the current verified Windows executable. Keep the local control panel separate. The first implementation uses a two-hour sharing window and a restart button.
+
+## 2026-12-16 • Threaded messaging
+
+The user wants a small messaging app on the Mac and Windows PC. Give conversations distinct threads. Send links, other messages and files both ways. Make file sending as easy as AirDrop. Plan the feature with Five Times Plus and the Alien Method in a Five Times Plus loop. This request covers planning.
+
+## 2026-12-16 • Save and file size
+
+Show the file inside the conversation. Wait for the receiver to click Save. Support large videos and project archives over 1 GB in the first version.
+
+## 2026-12-16 • Build Messages
+
+Build Glidepair Messages into the Mac and Windows apps. Run two more Five Times Plus improvement loops after the first build. Confirm the difference between local Wi-Fi and Bluetooth transport.
+
+## 2026-12-16 • Local network and clipboard
+
+Keep direct local Wi-Fi for this build. The owner wants to copy on the Mac and paste on Windows. Use separate opt-in controls for live plain text and links. Keep copied text out of message history.
+
+## 2026-12-16 • Two-way clipboard and Windows download
+
+Copy on Windows and paste on the Mac as well as the reverse. Move new copies automatically over the paired private network. Make the Windows build available from the Mac now. Keep a separate opt-in on both devices and remember the choice for this pairing.
+
+## 2026-12-16 • Image and file clipboard
+
+The owner wants to copy and paste images and files directly in both directions between Mac and Windows. Keep the existing conversation Save flow independent.
+
+## 2026-12-16 • Network setup, signing and the two Codex workspaces
+
+The two computers reported different private subnets. Keep same-subnet pairing. Show useful address guidance. The owner wants Windows to recognize Glidepair. No trusted Windows signer is available. Support optional verified publisher signing and keep OS protections in place. Publish a readable handoff on the public repository. Start mac and windows with the complete shared source. Keep the current implementation language.

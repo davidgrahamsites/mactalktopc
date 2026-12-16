@@ -1,0 +1,20 @@
+# Application coordination
+
+## Inputs
+../panel/index.html, ../desk/CONTEXT.md, ../download/CONTEXT.md, ../messages/CONTEXT.md and ../platform/CONTEXT.md
+
+## Process
+1. Bind transport state to desk and transfer services.
+2. Expose a local authenticated panel.
+3. Start and stop the Windows download on requests from the Mac panel.
+4. Agree on a pairing generation. Route chat work outside the input loop. Serve authenticated message and staging requests.
+5. Gate two-way clipboard forwarding on both grants, both compatible clients and unlocked sessions. Keep polling and writes outside the input loop. Drop old copies and echoes.
+
+6. Share the same order counter across text, images and files. Require two additional media grants. Let clipboard_media.go call the [clipmedia worker](../clipmedia/CONTEXT.md) outside the session lock. Check the active pair, grants, order and clipboard version before publication.
+7. Route the Windows field through link.MacAddress. Show network errors next to the field.
+
+## Outputs
+Session owner and HTTP handlers
+
+## Human check
+Stop the session and check that queued input has no effect. Forget the PC. Check for no old messages after pairing again. Copy a sample in each direction. Check that disabling either clipboard stops both directions. Cancel a file selection during transfer. Check that a newly copied item survives.

@@ -1,0 +1,26 @@
+# Local control panel
+
+## Inputs
+Use ../_shared/panel.md, ../app/http.go, ../app/actions.go and ../app/session.go.
+Follow ../plans/conversations/final.md and ../plans/thread-files/final.md for Messages.
+
+## Process
+1. Show the two machine states.
+2. Submit explicit local choices.
+3. Show the Windows download link only on the Mac when the Windows package is available. Reuse the same controls in setup and Details.
+4. Open the Messages window from either panel. Keep credentials in api.js.
+5. Group posts by thread ID. Keep drafts separate. Hand files to the local process only on Send. Require Save on the other computer.
+6. Show the Mac ↔ Windows clipboard switch on Desk after pairing. Read both saved choices and two-way support from /state. Submit only this computer's choice to /action. Keep clipboard content out of Messages.
+
+7. Show separate image and file permission, transfer progress and cancellation. Never display clipboard contents. Show the PC prefix length and an inline message for a different subnet.
+
+## Outputs
+Use index.html, app.js, diagram.js, viewer.js and style.css for the desk.
+Use messages.html and messages.css for the conversation layout. Use message-threads.js for draft state and message-view.js for display. Use messages.js for interaction. Route both windows through api.js. Include the bundled dependency licenses in notices.txt.
+
+## Human check
+Start the link on the Mac. Check that Copy link copies the displayed address without a panel token. Select Stop link. Check that the address disappears and the separate Stop control still works.
+
+Open Messages. Draft a reply. Switch conversations and return. Check the text, quote and file point to the original conversation. Send a file and a caption. Check that Save appears on the other computer.
+
+Enable the Mac ↔ Windows clipboard on one device. Confirm the panel still asks for the other device. Enable both. Copy harmless text on the Mac. Paste on Windows. Copy a test link on Windows. Paste on the Mac. Restart both apps. Confirm the same pair keeps both choices. Turn off the upper switch and check new copies stay local in both directions. Test a media transfer with both switches on. Check Cancel transfer. Paste a full download URL into the PC field.

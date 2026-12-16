@@ -1,0 +1,53 @@
+# Glidepair handoff
+
+The two development builds are in [release](release). Keep one current build per target. Start with the [setup guide](README.md), then read [verification](evidence/checks.md). Use the [shared GitHub repository](https://github.com/davidgrahamsites/mactalktopc). Work on the mac branch here and the windows branch on Windows. Both branches start with the full project. Use separate clones. Build outputs stay local.
+
+## 2026-12-16 · Glidepair 0.4.0
+
+Start with the [Windows Codex brief](WINDOWS-CODEX.md) and [0.4.0 checks](evidence/media-clipboard.md). The last reported PC and Mac used different /24 networks. Join the same private subnet before testing discovery or the Mac download. The Windows executable is unsigned. The packaging script can use a trusted publisher signer when configured.
+
+Enable both clipboard switches on both computers to send new images and files automatically. The host keeps the currently selected temporary files while the app runs. A copy in Messages still needs Save. Test paste and cancellation in both directions on a real pair. Keep all addresses, credentials, pairing data and clipboard samples out of public commits.
+
+## 2026-12-16 · Two-way clipboard 0.3.1
+
+Use [the operating guide](README.md) and [clipboard release checks](evidence/clipboard-build.md). Both clients must support two-way clipboard sharing. Keep clipboard grants separate from control and screen sharing. Check the live Windows and Mac pair with disposable text. Test copying in both directions after a restart and after lock. Confirm that no earlier copy is sent.
+
+## 2026-12-16 · Earlier Messages 0.2.0
+
+Use [the operating guide](README.md) and [release checks](evidence/messages-build.md). Both packages include Messages and optional Mac-to-Windows text clipboard sharing. Update both copies. One-sided updates keep the existing Desk, Screens and Send routes. Pair once before queuing offline. The Mac menu and PC tray both open Messages.
+
+Review [delivery improvements](plans/message-delivery/final.md) and [daily use](plans/message-use/final.md). The two physical systems still need a live check. Run the existing desk checks plus the file, link, consent and paste checks. Leave real projects out of fault tests.
+
+## 2026-12-16 · Earlier Messages planning
+
+Read the [conversation plan](plans/conversations/final.md) and the [file plan](plans/thread-files/final.md). Try the [preview](plans/conversations/preview.html). See the [review record](evidence/messages-review.md) for checks. The earlier release used Send only.
+
+The owner wants threads on both computers, with links, replies and files. Show the file in the thread. Wait for Save. Support videos and project archives over 1 GB in the first version. The proposed 8 GiB limit is a design choice.
+
+The initial plan called for shared fixtures for two named threads. Test a quoted reply, a repeated title and a repeated attachment name. Check mixed versions before enabling new message types. Leave Desk and Screens independent of Messages. Keep the Windows download route separate.
+
+## Current behavior
+
+Go owns the protocol and desk. Go with native Objective-C and C adapters runs on the Mac. Go calls Win32 on Windows. The two OS roles are symmetric for control. The Mac listens and the PC dials. A new connection remembers the peer key. Control and screen sharing need a fresh grant after a disconnect.
+
+The [plan index](plans/CONTEXT.md) separates proposals from checks. The [decision record](DECISIONS.md) identifies the user priorities. The [panel contract](_shared/panel.md) and [native contract](_shared/native.md) define the interfaces.
+
+## Windows distribution
+
+Use **Start download link** on the Mac setup panel or Details. Keep both release files together. The Mac binds TCP 8787 for two hours on its first private IPv4 broadcast interface. Only the matching Windows executable is served. A normal launch leaves the link off. Launch with `--share-windows` to start it immediately. Use **Stop link** to close it.
+
+## Next live check
+
+1. Run the Windows 11 x64 package on the same private subnet.
+2. Confirm the code on both displays. Grant access to Glidepair yourself.
+3. Move across both outer edges. Check center and corner landings. Check that internal monitor seams stay local.
+4. Use sample text. Hold a modifier while interrupting the link. Verify local input recovers. Reconnect without restoring a grant.
+5. Attach and disconnect HDMI. Confirm the map updates and control pauses. Check primary-screen sharing and file acceptance both ways.
+6. Run one Codex job in each local checkout. Use distinct task labels. Verify both jobs keep running during a switch.
+7. If Skydive is available, ask it to read the labels from the Mac panel. Use dummy work. Do not approve any permission prompts through voice control.
+
+## Build
+
+Use a Mac with Xcode tools, Go and Python 3. Run `go test -race ./...` and `go vet ./...`. Run `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...`. Rebuild icons with `./packaging/icons.sh` after artwork changes. Quit the running copy before replacing it with `./packaging/build.sh`. Run the root and scoped ICM checks.
+
+The app is for one trusted pair. Full desktop control can operate visible application controls. Review sensitive actions locally. The native adapters do not target locked screens or administrator prompts. The first release does not automate shared edits, merge branches, or use a private Codex or Skydive interface.

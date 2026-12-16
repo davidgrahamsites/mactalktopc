@@ -1,0 +1,17 @@
+# Glidepair workspace
+
+## Inputs
+DECISIONS.md and HANDOFF.md
+
+## Process
+1. Follow plans/CONTEXT.md for research.
+2. Use platform for OS calls, desk for input, link for the LAN, download for the Windows package, state for identity and exchange for accepted items.
+3. Use app for orchestration, panel for presentation and packaging for delivery.
+4. Use [messages](messages/CONTEXT.md) for conversation delivery, [history](history/CONTEXT.md) for SQLite and [parcels](parcels/CONTEXT.md) for file transfer.
+5. Use [clipmedia](clipmedia/CONTEXT.md) for temporary file and image copies. Keep them separate from Messages.
+
+## Outputs
+Local release/Glidepair.app, release/Glidepair.exe, evidence/ and [Windows Codex handoff](WINDOWS-CODEX.md)
+
+## Human check
+Move from the Mac across a local display and onto Windows, then return.

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Glidepair</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><img src="icon.png" width="36" height="36" alt="">Glidepair</div>
+    <div id="link" role="status">Connecting</div>
+    <button id="messages" disabled>
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+        <path d="M6 3H14Q18 3 18 7V11Q18 15 14 15H9L4 18V14Q2 13 2 11V7Q2 3 6 3Z"/>
+        <path d="M6 7.5H14M6 10.5H11"/>
+      </svg>
+      Messages<span id="unread" hidden></span>
+    </button>
+    <button id="stop" title="Stop control and screen sharing" disabled>
+      <span class="square"></span>Stop<kbd>Esc</kbd>
+    </button>
+    <button id="quit" class="quiet" disabled>Quit</button>
+  </div>
+</header>
+<main class="wrap">
+  <div id="offline" role="status">Opening the local panel…</div>
+  <div id="workspace" hidden>
+    <div id="notice" role="status" hidden></div>
+    <section id="incoming" class="box strip" aria-label="Incoming offer" hidden>
+      <div><span class="over" id="from"></span><h2 id="item"></h2><span id="size"></span></div>
+      <div class="actions"><button id="reject">Decline</button><button id="accept" class="primary">Accept</button></div>
+    </section>
+    <div id="received" class="box" hidden>
+      <div class="strip"><h2>Received text</h2><div class="actions">
+        <button id="copy">Copy text</button><button id="hideText" class="quiet">Hide</button>
+      </div></div>
+      <pre id="message"></pre>
+    </div>
+    <nav id="nav" aria-label="Panel" hidden>
+      <button data-page="desk" aria-current="page">Desk</button>
+      <button data-page="screen">Screens</button>
+      <button data-page="send">Send</button>
+      <button data-page="details">Details</button>
+      <span id="latency" class="mono"></span>
+    </nav>
+    <div class="strip alert" id="activity" hidden>
+      <strong id="usage"></strong><span id="broadcast"></span>
+    </div>
+    <section id="desk" aria-label="Desk">
+      <div class="stage" id="stage">
+        <div class="strip stage-top">
+          <span class="over">Desk layout</span>
+          <button id="flip" hidden>
+            <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M2 6H17L13 2M18 14H3L7 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>Swap sides
+          </button>
+        </div>
+        <div class="layout" id="layout">
+          <div class="computer" id="mac">
+            <svg class="monitors" aria-hidden="true" viewBox="0 0 300 164"></svg>
+            <h2>Mac<span class="here" hidden>Local</span></h2>
+            <div class="resolution mono"></div><div class="task"></div>
+          </div>
+          <div id="bridge" aria-hidden="true">
+            <svg viewBox="0 0 80 28">
+              <path d="M0 14H80" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 4"/>
+              <path class="arrows" d="M27 10H51L45 4M53 18H29L35 24" stroke="currentColor" stroke-width="3" stroke-linejoin="round" fill="none"/>
+              <g class="beacons" fill="currentColor">
+                <circle cx="29" cy="14" r="2.6"/><circle cx="40" cy="14" r="2.6"/><circle cx="51" cy="14" r="2.6"/>
+              </g>
+            </svg>
+          </div>
+          <div class="computer" id="pc">
+            <svg class="monitors" aria-hidden="true" viewBox="0 0 300 164"></svg>
+            <h2>Windows<span class="here" hidden>Local</span></h2>
+            <div class="resolution mono"></div><div class="task"></div>
+          </div>
+        </div>
+      </div>
+      <div id="step">
+        <div class="strip">
+          <div><h1 id="title"></h1><p id="guide"></p></div>
+          <button class="primary" id="next" hidden></button>
+        </div>
+        <div id="verify" class="strip" hidden>
+          <code id="code"></code>
+          <button class="primary" id="pair">Codes match</button>
+        </div>
+        <div id="downloadSetup">
+          <section id="download" aria-labelledby="downloadTitle" hidden>
+            <div class="strip">
+              <div>
+                <h2 id="downloadTitle">Get Glidepair for Windows</h2>
+                <a id="downloadLink" target="_blank" rel="noreferrer noopener" hidden></a>
+              </div>
+              <div class="actions">
+                <button class="primary" id="copyLink" hidden>Copy link</button>
+                <button id="toggleLink">Start download link</button>
+              </div>
+            </div>
+            <p>Share only Glidepair.exe over HTTP on your private subnet for up to 2 hours. No sign-in required.</p>
+            <details id="checksum" hidden>
+              <summary>Check the Windows file · SHA-256</summary>
+              <code id="downloadHash"></code>
+            </details>
+          </section>
+        </div>
+        <div class="strip" id="setup">
+          <div id="address"><span class="over">Mac IPv4 address</span><div id="ip" class="mono"></div></div>
+          <form id="dial" hidden>
+            <label for="ipv4">Connect with the Mac address or download link</label>
+            <div class="actions"><input id="ipv4" required placeholder="Mac IPv4 or Glidepair link" aria-describedby="pcAddress dialIssue" autocomplete="off" maxlength="96" spellcheck="false">
+            <button>Connect</button></div>
+            <p id="pcAddress"></p>
+            <p id="dialIssue" role="alert" hidden></p>
+          </form>
+          <button class="quiet" id="help">Connection help</button>
+        </div>
+      </div>
+      <section id="clipboardPanel" class="row" aria-labelledby="clipboardTitle" hidden>
+        <div class="strip">
+          <div>
+            <h2 id="clipboardTitle">Mac ↔ Windows clipboard</h2>
+            <p id="clipboardState" role="status"></p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" role="switch" id="clipboard" aria-describedby="clipboardState clipboardHelp">
+            <span id="clipboardLabel">Allow on this computer</span>
+          </label>
+        </div>
+        <p id="clipboardHelp">Enable on both computers to share plain text and links up to 8 KiB. Each copy replaces the other clipboard. <strong>Turn off before copying private items.</strong> Sharing pauses on lock or disconnect.</p>
+        <div id="mediaPanel">
+          <div class="strip">
+            <div>
+              <h2>Images and files</h2>
+              <p id="mediaState" role="status"></p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" role="switch" id="mediaSwitch" aria-describedby="mediaState mediaHelp">
+              <span>Share images and files</span>
+            </label>
+          </div>
+          <p id="mediaHelp">When both switches are on, copying starts the transfer immediately. Copy an image or up to 32 local files (8 GiB total). Wait for “Ready to paste” before pasting. Use a ZIP for folders.</p>
+          <div id="mediaJob" hidden>
+            <progress id="mediaProgress" aria-label="Clipboard transfer"></progress>
+            <span id="mediaPercent"></span>
+            <button class="quiet" id="mediaCancel">Cancel transfer</button>
+          </div>
+        </div>
+      </section>
+      <form class="strip row" id="label" hidden>
+        <div><label for="task">Codex task on this computer</label><p>Set a label to tell your two jobs apart.</p></div>
+        <div class="actions"><input type="text" id="task" placeholder="Task label" maxlength="64" autocomplete="off"><button>Save label</button></div>
+      </form>
+    </section>
+    <section id="screen" hidden>
+      <div class="strip row">
+        <div><h1>Primary screen</h1><p id="shareNote"></p></div>
+        <button id="share" class="primary"></button>
+      </div>
+      <div class="box" id="viewer">
+        <div id="frameStatus" role="status"></div>
+        <canvas id="frame" aria-label="Other computer’s primary display" hidden></canvas>
+      </div>
+    </section>
+    <section id="send" hidden>
+      <div class="row"><h1 id="sendTo"></h1><p>Accept each item on the other computer. Files go to Downloads → Glidepair Inbox.</p></div>
+      <div class="split">
+        <form id="sendText" class="box">
+          <label for="text">Plain text</label>
+          <textarea id="text" required rows="5" placeholder="Paste a note or a code excerpt"></textarea>
+          <button class="primary">Send text</button>
+        </form>
+        <div id="drop" class="box">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 28V7H14L18 12H33V29H3Z"/><path d="M18 26V16L13 21M18 16L23 21"/>
+          </svg>
+          <h2>Drop one file here</h2><p>Up to 32 MiB. Use <button id="sendLarge" type="button">Messages</button> for larger files.</p>
+          <input type="file" hidden id="file"><button id="pick">Choose a file</button>
+          <div id="chosen" hidden><bdi id="filename"></bdi><button id="upload" class="primary">Send file</button></div>
+        </div>
+      </div>
+      <div class="strip row"><div><h2>Request an action</h2><p id="actionTarget"></p></div>
+        <div class="actions"><button data-action="Show panel">Show panel</button><button data-action="Open inbox">Open inbox</button></div>
+      </div>
+    </section>
+    <section id="details" hidden>
+      <button id="back" class="quiet" hidden>← Back to setup</button>
+      <div class="row"><h1>Connection details</h1><p id="status"></p></div>
+      <div id="downloadDetails"></div>
+      <div class="box">
+        <div class="split"><div><h2 id="self"></h2><p id="localAddr" class="mono"></p><ul id="mine"></ul></div>
+        <div><h2 id="remote"></h2><p id="peer" class="mono"></p><ul id="theirs"></ul></div></div>
+        <button id="forget" hidden>Forget computer</button>
+      </div>
+      <div class="row"><h2>Connect both computers</h2>
+        <ol>
+          <li>Open Glidepair on the Mac and the PC. Use the same private network.</li>
+          <li>Allow local network access on both computers.</li>
+          <li>If discovery fails, enter the Mac’s IPv4 address in Glidepair on Windows.</li>
+          <li>Compare the entire code on both screens. Confirm only if they match.</li>
+          <li>Select Allow control on each computer to switch at the screen edge.</li>
+        </ol>
+      </div>
+      <div id="voice" class="row"><h2>Use Skydive on the Mac</h2>
+        <p>Start Skydive in the ChatGPT desktop app. Try “In Glidepair, open Screens.”</p>
+        <p>Skydive can see what you display. Keep private work off screen. Confirm control and transfers yourself.</p>
+      </div>
+      <p><a href="notices.txt" target="_blank" rel="noopener noreferrer">Third-party notices</a> · Glidepair 0.4.0</p>
+    </section>
+  </div>
+  <div id="error" role="alert" hidden></div>
+</main>
+<dialog id="confirm">
+  <form method="dialog">
+    <h2 id="question"></h2><p id="consequence"></p>
+    <div class="actions"><button value="cancel" autofocus>Cancel</button><button value="ok" id="yes" class="primary"></button></div>
+  </form>
+</dialog>
+</body>
+</html>
