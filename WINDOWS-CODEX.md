@@ -2,6 +2,14 @@
 
 Use this brief to discuss the shared Mac and Windows build. Read the Windows branch first. This is a development build for two computers that belong to one user.
 
+## Start here on Windows
+
+[Download Glidepair.exe](https://github.com/davidgrahamsites/mactalktopc/releases/download/v0.4.0/Glidepair.exe) · [Release page](https://github.com/davidgrahamsites/mactalktopc/releases/tag/v0.4.0) · [SHA-256](evidence/Glidepair.exe.sha256)
+
+The public download works even when the computers are on different networks. The app still needs a shared private subnet to pair. This Windows build is unsigned.
+
+Read the [project transcript](CHAT-TRANSCRIPT.md), [handoff](HANDOFF.md) and [decisions](DECISIONS.md). On an existing clone, run `git fetch origin mac windows` and read `git show origin/mac:HANDOFF.md` for the Mac’s latest status. On a new PC, use the clone command below. Work on the `windows` branch.
+
 ## Start with the connection
 
 The reported Mac and Windows addresses were on different private IPv4 subnets. Both used a /24 mask. The old error appeared before a socket opened. Windows SmartScreen is a separate issue.

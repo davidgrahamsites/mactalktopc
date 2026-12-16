@@ -1,6 +1,20 @@
 # Glidepair handoff
 
-The two development builds are in [release](release). Keep one current build per target. Start with the [setup guide](README.md), then read [verification](evidence/checks.md). Use the [shared GitHub repository](https://github.com/davidgrahamsites/mactalktopc). Work on the mac branch here and the windows branch on Windows. Both branches start with the full project. Use separate clones. Build outputs stay local.
+The Mac build produces both apps in [release](release). Keep one current build per target. Start with the [setup guide](README.md), then read [verification](evidence/checks.md). Use the [shared GitHub repository](https://github.com/davidgrahamsites/mactalktopc). Work on the mac branch here and the windows branch on Windows. Both branches start with the full project. Use separate clones. The [Windows release](https://github.com/davidgrahamsites/mactalktopc/releases/tag/v0.4.0) has the executable and its SHA-256. The Mac app stays local.
+
+## Sync the two Codex workspaces
+
+Read the [Windows guide](WINDOWS-CODEX.md), [project decisions](DECISIONS.md), [test record](evidence/media-clipboard.md) and [project chat](CHAT-TRANSCRIPT.md). The chat captures the visible conversation through the request to publish this handoff. Git shares committed project files. It does not copy live sessions or approvals.
+
+1. Run `git status --short --branch` in the local clone. Keep existing work intact.
+2. Run `git fetch origin mac windows`. If offline, report the age of the last available commit.
+3. On Windows, read `git show origin/mac:HANDOFF.md`. On Mac, read `git show origin/windows:HANDOFF.md`.
+4. Check `git log --left-right --oneline origin/mac...origin/windows` to find changes unique to either branch. Use `git pull --ff-only` on a clean checkout to update the current tracking branch. Review changes from the other platform before integrating them.
+5. Record changes, tests and the next hardware check here when handing off work. Keep credentials, machine addresses and private data out of Git. Commit and push the handoff with the work when requested. Read the peer branch again before editing shared interfaces.
+
+### Current handoff
+
+Both branches started at `1d3ed67`. The GitHub release targets that build. The next Windows task is to check the downloaded hash, test a live pairing on one subnet, and run the clipboard checks in both directions. On the Mac, keep the verified local app available and compare the pairing code on screen. Report test results without posting the code.
 
 ## 2026-12-16 · Glidepair 0.4.0
 

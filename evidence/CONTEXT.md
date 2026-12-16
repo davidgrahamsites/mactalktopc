@@ -16,6 +16,8 @@ Keep the Messages plan review in messages-review.md. Keep the sample window in m
 
 Record clipboard and Windows download results for 0.3.1 in clipboard-build.md.
 
+Use Glidepair.exe.sha256 to compare the published Windows release with the current build.
+
 ## Human check
 Check whether each platform actually ran.
 Check whether each Messages result used the preview or a real file on two computers.

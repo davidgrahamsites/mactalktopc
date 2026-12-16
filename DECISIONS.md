@@ -62,3 +62,7 @@ The owner wants to copy and paste images and files directly in both directions b
 ## 2026-12-16 • Network setup, signing and the two Codex workspaces
 
 The two computers reported different private subnets. Keep same-subnet pairing. Show useful address guidance. The owner wants Windows to recognize Glidepair. No trusted Windows signer is available. Support optional verified publisher signing and keep OS protections in place. Publish a readable handoff on the public repository. Start mac and windows with the complete shared source. Keep the current implementation language.
+
+## 2026-12-16 • Public Windows release and project history
+
+The owner requested a direct Windows download from GitHub Releases, a Glidepair entry in App Opener Hub on the Mac, and the project conversation for Windows Codex. Use the public repository to share the project history, decisions, verification and handoff across both branches. Keep machine addresses, private paths, session details and credentials out of the public transcript. Read the peer branch at handoff. Keep the live workspaces separate.

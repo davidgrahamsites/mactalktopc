@@ -8,7 +8,8 @@ DECISIONS.md and HANDOFF.md
 2. Use platform for OS calls, desk for input, link for the LAN, download for the Windows package, state for identity and exchange for accepted items.
 3. Use app for orchestration, panel for presentation and packaging for delivery.
 4. Use [messages](messages/CONTEXT.md) for conversation delivery, [history](history/CONTEXT.md) for SQLite and [parcels](parcels/CONTEXT.md) for file transfer.
-5. Use [clipmedia](clipmedia/CONTEXT.md) for temporary file and image copies. Keep them separate from Messages.
+5. Use [HANDOFF.md](HANDOFF.md) to coordinate the mac and windows branches. Use [CHAT-TRANSCRIPT.md](CHAT-TRANSCRIPT.md) for the historical conversation. Keep device details private.
+6. Use [clipmedia](clipmedia/CONTEXT.md) for temporary file and image copies. Keep them separate from Messages.
 
 ## Outputs
 Local release/Glidepair.app, release/Glidepair.exe, evidence/ and [Windows Codex handoff](WINDOWS-CODEX.md)

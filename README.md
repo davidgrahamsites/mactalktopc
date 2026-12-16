@@ -2,17 +2,23 @@
 
 Use one mouse and keyboard with your M1 Mac and Windows 11 PC. Keep both Codex jobs running in their own workspaces. See the [desk preview](evidence/desk.png) for a simulated pair.
 
+## Download for Windows 11 x64
+
+[Download Glidepair.exe for Windows](https://github.com/davidgrahamsites/mactalktopc/releases/download/v0.4.0/Glidepair.exe) · [Release notes and SHA-256](https://github.com/davidgrahamsites/mactalktopc/releases/tag/v0.4.0)
+
+This unsigned development build can trigger a Windows publisher warning. Keep SmartScreen enabled. Compare the file with [the recorded SHA-256](evidence/Glidepair.exe.sha256). You can download it from any network. Connect the PC and Mac to the same private IPv4 subnet before pairing.
+
 ## Start from source
 
 Read the [Windows Codex handoff](WINDOWS-CODEX.md) for the Windows build and the latest test checklist. Use the mac branch on the Mac and the windows branch on the PC. Both branches contain the full project.
 
-Run `./packaging/build.sh` on Apple silicon with Xcode command line tools and Go installed. The script makes both apps in `release/` and checks their icons. Build outputs stay local.
+Run `./packaging/build.sh` on Apple silicon with Xcode command line tools and Go installed. The script makes both apps in `release/` and checks their icons. Keep build outputs outside Git. Publish a verified Windows executable as a release asset.
 
 ## Connect
 
 1. Open `release/Glidepair.app` on the Mac.
-2. Choose **Start download link** on the Mac if no address is shown.
-3. Enter the displayed HTTP address in the address bar on your Windows 11 x64 PC.
+2. Download the Windows executable from the link above. For a local download, choose **Start download link** on the Mac.
+3. For a local download, enter the displayed HTTP address in the PC browser.
 4. Run the downloaded **Glidepair.exe**. Keep both computers on the same private IPv4 subnet. Enter the Mac IPv4 address or paste the download link in the Windows panel if discovery fails.
 5. Check all four groups of the code on both screens. Choose **Codes match** on each computer only if the groups agree.
 6. Select **Check access** on the Mac. Allow Accessibility and Input Monitoring for Glidepair in System Settings when prompted. Check access again if the second permission is still missing.
@@ -78,6 +84,8 @@ Get-FileHash -Algorithm SHA256 "$HOME\Downloads\Glidepair.exe"
 - Press **Esc** while driving the other desktop to return control. Select **Stop** in the panel or **Stop control and sharing** in the native menu to stop both. Use **Details → Forget computer** to remove the remembered peer. Forget on both to clear both saved identities.
 
 ## Run two Codex jobs
+
+Start with [the cross-computer handoff](HANDOFF.md) and [the project chat transcript](CHAT-TRANSCRIPT.md). The Windows session can read the [Windows guide](WINDOWS-CODEX.md) without access to the Mac.
 
 1. Check out the same starting commit in two separate local Git clones. Keep live checkouts outside synced folders.
 2. Open one local Codex session on the Mac. Give it the `mac` branch and Mac-specific files.

@@ -8,6 +8,10 @@ The updated Mac application launched. Its local panel reported Glidepair 0.4.0. 
 
 No Windows publisher certificate was available. The Windows build is unsigned. The packaging script supports an optional signer and checks its result before recording a digest. Failure tests covered missing tools, invalid signer configuration and rejection. Actual trusted signing remains untested.
 
+## GitHub release
+
+[Version 0.4.0](https://github.com/davidgrahamsites/mactalktopc/releases/tag/v0.4.0) targets commit `1d3ed67ea63ddde5698c2595b6b8a8752fef738b`. The public [executable](https://github.com/davidgrahamsites/mactalktopc/releases/download/v0.4.0/Glidepair.exe) and [checksum](https://github.com/davidgrahamsites/mactalktopc/releases/download/v0.4.0/Glidepair.exe.sha256) both matched the local files byte for byte when downloaded over HTTPS without a GitHub login. The release is a Windows x64 development build. Compare the downloaded file with [the checksum record](Glidepair.exe.sha256).
+
 ## Automated checks
 
 - Ran `go test -race -count=1 ./...` on the Mac. All tested packages passed. Ran Go vet for both target platforms. Cross-compiled the Windows test packages.
