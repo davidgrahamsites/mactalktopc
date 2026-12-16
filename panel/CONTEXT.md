@@ -14,8 +14,10 @@ Follow ../plans/conversations/final.md and ../plans/thread-files/final.md for Me
 
 7. Show separate image and file permission, transfer progress and cancellation. Never display clipboard contents. Show the PC prefix length and an inline message for a different subnet.
 
+8. Distinguish the network link from input control. Show the missing Mac permission, an explicit settings button, Finder help, protected input and retry states. Wait for both control grants before showing the test edge.
+
 ## Outputs
-Use index.html, app.js, diagram.js, viewer.js and style.css for the desk.
+Use input-guide.js for permission steps. Use index.html, app.js, diagram.js, viewer.js and style.css for the desk.
 Use messages.html and messages.css for the conversation layout. Use message-threads.js for draft state and message-view.js for display. Use messages.js for interaction. Route both windows through api.js. Include the bundled dependency licenses in notices.txt.
 
 ## Human check

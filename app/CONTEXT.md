@@ -13,6 +13,8 @@
 6. Share the same order counter across text, images and files. Require two additional media grants. Let clipboard_media.go call the [clipmedia worker](../clipmedia/CONTEXT.md) outside the session lock. Check the active pair, grants, order and clipboard version before publication.
 7. Route the Windows field through link.MacAddress. Show network errors next to the field.
 
+8. Report InputStatus only to the authenticated local panel. Check platform readiness, both grants and displays before routing input. Handle input-help through the platform allowlist outside the session lock.
+
 ## Outputs
 Session owner and HTTP handlers
 

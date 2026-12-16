@@ -88,6 +88,28 @@
           <div><h1 id="title"></h1><p id="guide"></p></div>
           <button class="primary" id="next" hidden></button>
         </div>
+        <section id="inputHelp" aria-label="Mac input permissions" hidden>
+          <ol class="inputSteps">
+            <li id="accessRow"><span>Accessibility</span><strong id="accessFlag"></strong></li>
+            <li id="monitorRow"><span>Input Monitoring</span><strong id="monitorFlag"></strong></li>
+            <li><span>Allow control</span><strong>On both computers</strong></li>
+          </ol>
+          <p id="accessTip"></p>
+          <div class="actions">
+            <button id="revealApp">Show Glidepair in Finder</button>
+            <button id="askInput">Request access again</button>
+          </div>
+          <details>
+            <summary>Glidepair is missing or the switch is already on</summary>
+            <ol>
+              <li>Choose <strong>Show Glidepair in Finder</strong>. Leave the app selected.</li>
+              <li>Open the permission shown above in <strong>System Settings → Privacy &amp; Security</strong>.</li>
+              <li>If the old Glidepair entry is already on, select that row and click <strong>−</strong> to remove it.</li>
+              <li>Drag the selected Glidepair app from Finder into the list. Turn on Glidepair.</li>
+              <li>If macOS asks, choose <strong>Quit &amp; Reopen</strong>. Return to Desk on both computers.</li>
+            </ol>
+          </details>
+        </section>
         <div id="verify" class="strip" hidden>
           <code id="code"></code>
           <button class="primary" id="pair">Codes match</button>
@@ -212,7 +234,7 @@
         <p>Start Skydive in the ChatGPT desktop app. Try “In Glidepair, open Screens.”</p>
         <p>Skydive can see what you display. Keep private work off screen. Confirm control and transfers yourself.</p>
       </div>
-      <p><a href="notices.txt" target="_blank" rel="noopener noreferrer">Third-party notices</a> · Glidepair 0.4.0</p>
+      <p><a href="notices.txt" target="_blank" rel="noopener noreferrer">Third-party notices</a> · Glidepair 0.4.1</p>
     </section>
   </div>
   <div id="error" role="alert" hidden></div>

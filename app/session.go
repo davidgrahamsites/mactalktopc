@@ -15,6 +15,7 @@ import (
 )
 
 type View struct {
+	InputStatus                                                                 string
 	CanMedia, ShareMedia, OtherMedia                                            bool
 	MediaStatus, MediaID                                                        string
 	MediaDone, MediaTotal                                                       int64
@@ -296,7 +297,8 @@ func (s *Session) Tick() {
 	for range time.Tick(250 * time.Millisecond) {
 		ds := platform.Displays()
 		unlocked := platform.Unlocked()
-		ready := unlocked && platform.Ready()
+		inputStatus := platform.InputStatus()
+		ready := unlocked && inputStatus == "ready" && platform.Ready()
 		s.mu.Lock()
 		if !slices.Equal(ds, s.Desk.Here) {
 			s.Desk.Here = ds
@@ -306,6 +308,7 @@ func (s *Session) Tick() {
 				s.send(message{T: "refresh"})
 			}
 		}
+		s.view.InputStatus = inputStatus
 		s.view.Ready = ready
 		s.clipLock(!unlocked)
 		if !s.viewerDown.IsZero() && time.Since(s.viewerDown) > 2*time.Second {

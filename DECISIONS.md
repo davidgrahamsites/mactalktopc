@@ -70,3 +70,7 @@ The owner requested a direct Windows download from GitHub Releases, a Glidepair 
 ## 2026-12-16 • First install on Windows
 
 The owner confirmed the PC is on the Mac’s local network and still needs the app. Use the complete Mac download link in the Windows browser before pairing. Keep the current personal addresses out of the public instructions.
+
+## 2026-12-16 • Mac input repair
+
+The owner confirmed pairing and a blocked input setup. Both macOS switches appeared enabled. macOS rejected an earlier ad hoc build’s Accessibility signature. The owner approved using a local Apple Development identity, restarting Glidepair and clearing its two stale permission entries. Approval of control and macOS permissions stays with the owner. Keep the Windows 0.4.0 file unchanged. Make the Mac steps explicit.

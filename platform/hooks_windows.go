@@ -42,6 +42,10 @@ var (
 )
 
 func Ready() bool { return hookReady.Load() && Unlocked() }
+func readInputAccess() inputAccess {
+	return inputAccess{protected: !Unlocked(), running: hookReady.Load()}
+}
+
 func Request() {
 	if id := hookThread.Load(); id != 0 {
 		postThread.Call(uintptr(id), reinstallMessage, 0, 0)

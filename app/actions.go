@@ -30,6 +30,9 @@ func (s *Session) action(a Action) error {
 		}
 		return errors.New("unknown download action")
 	}
+	if a.Op == "input-help" {
+		return platform.OpenInputHelp(a.Value)
+	}
 	if a.Op == "permission" {
 		go platform.Request()
 		return nil

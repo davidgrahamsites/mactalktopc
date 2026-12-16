@@ -1,3 +1,4 @@
+import { inputGuide, inputStep } from './input-guide.js'
 import * as api from './api.js'
 import { diagram } from './diagram.js'
 import { viewer } from './viewer.js'
@@ -98,18 +99,18 @@ function step(s) {
       s.Mac ? 'Use the same private network. The PC will look for this Mac automatically.' :
       'Use the same private network. If the Mac stays out of reach, enter its address below.']
   }
-  if (!s.Ready) return ['Enable input access', s.Mac ?
-    'Allow Glidepair in Privacy & Security under Accessibility and Input Monitoring.' :
-    'Check input access on this PC. Keep both desktops unlocked.', 'Check access', 'permission']
+  if (!s.Ready) return inputStep(s)
   if (!s.Armed) return ['Allow mouse and keyboard control',
-    `Enable control on both computers. The ${peer} can then operate this desktop. Press Esc to stop.`, 'Allow control','arm']
+    'Click Allow control here.' + (s.OtherArmed ? ' The ' + peer + ' is ready.' : ' Click Allow control on the ' + peer + ' too.') +
+    ' This lets the other computer operate this desktop. Press Esc to stop.', 'Allow control','arm']
   if (!s.OtherArmed) return [`Allow control on the ${peer}`,
     'This computer is ready. Select Allow control in the other panel.']
   if (s.Mode === 'sending') return [`Controlling the ${peer}`,
     `Move back through its ${side === 'right' ? 'left' : 'right'} edge to return here.`]
   if (s.Mode === 'receiving') return [`The ${peer} has control`, 'Press Esc locally to take back control.']
   return [`Move through the ${side} edge`,
-    `Move back through the same edge to return. Release held keys and mouse buttons before crossing.`]
+    'Release every key and mouse button. Move through the middle of the ' + side + ' edge. Return through the ' +
+    (side === 'right' ? 'left' : 'right') + ' edge of the ' + peer + '.']
 }
 
 function paint(s) {
@@ -140,6 +141,7 @@ function paint(s) {
   diagram(s,connected)
   show('flip',connected && s.Mac)
   const [title,guide,button,op] = step(s)
+  inputGuide(s,op,connected)
   text('title',title)
   text('guide',guide)
   text('next',button)
@@ -277,7 +279,13 @@ function received(s) {
   text('message',s.Text)
 }
 
-$('next').onclick = () => send($('next'),$('next').dataset.op)
+$('next').onclick = e => {
+  const op = e.currentTarget.dataset.op
+  if (op === 'accessibility' || op === 'monitoring') send(e.currentTarget,'input-help',op)
+  else if (op) send(e.currentTarget,op)
+}
+$('revealApp').onclick = e => send(e.currentTarget,'input-help','reveal')
+$('askInput').onclick = e => send(e.currentTarget,'permission')
 $('pair').onclick = () => send($('pair'),'pair',$('code').textContent)
 for (const op of ['flip','stop','share']) $(op).onclick = () => send($(op),op)
 $('ipv4').oninput = () => show('dialIssue',false)

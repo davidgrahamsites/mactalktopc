@@ -103,6 +103,19 @@ nav [data-live]::after { content: ""; border-radius: 50%; width: 7px; height: 7p
 .linked #bridge .arrows { display: inline; color: var(--blue) }
 #step { padding: 28px 6px 6px }
 #step > .strip:first-child p { max-width: 64ch }
+#inputHelp { margin: 16px 0 6px; padding: 16px 18px; border: 1px solid #c1d8fc; border-radius: 14px; background: #f2f7ff }
+.inputSteps { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,188px),1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: access }
+.inputSteps li { counter-increment: access; padding: 12px 12px 12px 46px; position: relative; border-radius: 10px; background: white; border: 1px solid var(--line) }
+.inputSteps li::before { content: counter(access); position: absolute; top: 12px; left: 12px; border-radius: 50%; background: var(--soft); color: #245088; font-weight: 700; text-align: center; line-height: 24px; width: 24px }
+.inputSteps li.current { border-color: var(--blue) }
+.inputSteps li.current::before { background: var(--blue); color: white }
+.inputSteps li.done::before { content: "✓"; color: #006961; background: #daf5ef }
+.inputSteps span { font-weight: 650 }
+.inputSteps strong { display: block; font-size: 13px; color: #3b5574 }
+#inputHelp p { max-width: none; margin: 14px 0 10px }
+#inputHelp .actions { flex-wrap: wrap }
+#inputHelp summary { cursor: pointer; font-weight: 600; color: #164699; margin-top: 14px }
+#inputHelp details li { margin-bottom: 6px }
 #download {
   margin-top: 18px; padding: 17px 20px; border: 1px solid #c1d8fc;
   border-radius: 14px; background: linear-gradient(108deg,#e9f2ff,#f3f8ff);

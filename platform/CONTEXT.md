@@ -13,15 +13,21 @@ types.go, ../_shared/native.md, ../app/http.go, ../app/actions.go, ../panel/mess
 7. Limit text to 8 KiB of UTF-8. Tag received text with local.glidepair.clipboard-origin. Set Windows history and cloud exclusions. Keep Mac writes transient and local to this host.
 
 8. Use ClipboardMedia and SetClipboardMedia for native images and regular local files. Use PNG or local paths at this boundary. Reject cut operations on Windows. Keep private, origin and OS history markers intact.
+9. Report protected sessions first. On the Mac, check Accessibility, Input Monitoring and event posting access in the same order as Request. Report retry when the input tap or hooks are inactive.
+10. Open a Mac settings pane or reveal the running app in Finder only after a local click. Derive the bundle path from the running executable.
 
 ## Outputs
 Native event loop, display functions, Menu, Indicator, Unread and OpenMessages.
+InputStatus returns protected, retry or ready. The Mac can also report accessibility, monitoring or post. This check never prompts or enables control.
+OpenInputHelp accepts only accessibility, monitoring and reveal on the Mac. Windows returns an unsupported action error.
 The Mac keeps a WebKit window. Windows opens an Edge app window when available.
 Run messages_smoke.py on the Mac for the temporary loopback window test.
 ClipboardVersion, ClipboardText and SetClipboardText only adapt OS calls. The app worker owns permission, pairing and lock checks. Call it outside the input and session locks.
 
 ## Human check
 Unplug the HDMI monitor and check that its bounds disappear.
+Check the panel before and after granting each Mac permission. Confirm it still requires Allow control on both desktops. Lock and unlock one desktop. Confirm control stays off until granted again.
+Click each settings shortcut. Confirm the matching pane opens with no change to the permission. Check that Finder selects the running Glidepair.app.
 Close Messages. Receive a reply. Check the unread count in the tray or menu.
 Open Messages again. Try Attach, paste, a file drop and a link. Verify that Stop and Quit still work.
 For clipboard checks, use a test account with disposable text. Confirm a copy on either side reaches the other once after both opt in. Check that a newer local copy wins over a delayed write. Confirm file objects stay local until both media grants are on. Use media_smoke.py with a private Mac pasteboard. Check an image in Paint and a file in Explorer on a real PC.

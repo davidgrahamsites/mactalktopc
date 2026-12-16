@@ -29,6 +29,16 @@ int gpReady(void) {
     return running && !protectedSession && authorized();
 }
 
+GPInputAccess gpInputAccess(void) {
+    if (protectedSession || !gpUnlocked()) return (GPInputAccess){.protectedSession = 1};
+    return (GPInputAccess){
+        .running = running,
+        .accessibility = AXIsProcessTrusted(),
+        .monitoring = CGPreflightListenEventAccess(),
+        .post = CGPreflightPostEventAccess(),
+    };
+}
+
 static void stopRouting(void) {
     goGlideEvent(GPStop, 0, 0, 0, 0, 0, 0);
 }

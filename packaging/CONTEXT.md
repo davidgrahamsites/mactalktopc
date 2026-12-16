@@ -12,6 +12,9 @@ Optional GLIDEPAIR_WINDOWS_SIGNER points to a trusted executable on the build Ma
 5. Embed the final Windows SHA-256 in the Mac executable.
 6. Verify both packages and their icons before replacing the previous release. Use ./packaging/build.sh --check for a disposable build. It also runs the signer if configured.
 
+7. Set GLIDEPAIR_MAC_SIGN_IDENTITY to the approved local Apple Development certificate fingerprint when adopting a signing identity. Keep this value outside Git. A later build reuses the installed certificate and checks its designated requirement before replacing the app. A new checkout without a certificate or an existing signed app uses an ad hoc signature for testing. Its permissions can become stale on the next build.
+8. Use ./packaging/build.sh --mac-only --check to test a Mac update while retaining the verified Windows release. Run ./packaging/build.sh --mac-only to install it after quitting Glidepair. The Windows file must match ../evidence/Glidepair.exe.sha256. Preserve the bundle ID, certificate identity and path.
+
 ## Outputs
 ../release/Glidepair.app and ../release/Glidepair.exe
 

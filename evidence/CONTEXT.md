@@ -23,3 +23,5 @@ Check whether each platform actually ran.
 Check whether each Messages result used the preview or a real file on two computers.
 
 Check media-clipboard.md for 0.4.0. Compare the packaged Windows SHA-256 to the copy downloaded from the Mac. Keep real addresses and clipboard contents out of evidence.
+
+See mac-access.md for Mac 0.4.1. Verify the actual app signature, the selected permission step, both control grants and physical movement separately.

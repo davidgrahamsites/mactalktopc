@@ -14,7 +14,9 @@ Read the [Windows guide](WINDOWS-CODEX.md), [project decisions](DECISIONS.md), [
 
 ### Current handoff
 
-Both branches started at `1d3ed67`. The GitHub release targets that build. The next Windows task is to check the downloaded hash, test a live pairing on one subnet, and run the clipboard checks in both directions. On the Mac, keep the verified local app available and compare the pairing code on screen. Report test results without posting the code.
+Mac 0.4.1 is installed with an Apple Development signature. The original Windows 0.4.0 executable is unchanged. The Mac reconnected to the Windows PC after the repair. The owner must approve the current Mac build and allow control on both computers. Check actual pointer travel in both directions. Keep the Windows release unchanged for this Mac repair. See [Mac access checks](evidence/mac-access.md).
+
+The Swift hub points to the local release bundle. Keep that path. Future local Mac updates should reuse the installed certificate. Use `./packaging/build.sh --mac-only --check` to verify compatibility before installing. A fresh checkout requires a signing identity to preserve permissions across builds. Never reset permissions in build scripts.
 
 ## 2026-12-16 · Glidepair 0.4.0
 

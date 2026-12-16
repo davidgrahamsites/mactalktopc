@@ -6,6 +6,8 @@ package platform
 #include <stdint.h>
 typedef struct { uint32_t id; int x,y,w,h,primary,scale; } GlideScreen;
 enum { GPStop, GPMove, GPButton, GPWheel, GPKey };
+typedef struct { int protectedSession, running, accessibility, monitoring, post; } GPInputAccess;
+GPInputAccess gpInputAccess(void);
 void gpRun(void);
 int gpReady(void);
 void gpRequest(void);
@@ -37,6 +39,14 @@ func Run(handler func(Event) bool) {
 func Ready() bool    { return C.gpReady() != 0 }
 func Request()       { C.gpRequest() }
 func Unlocked() bool { return C.gpUnlocked() != 0 }
+
+func readInputAccess() inputAccess {
+	a := C.gpInputAccess()
+	return inputAccess{
+		protected: a.protectedSession != 0, running: a.running != 0,
+		needAccessibility: a.accessibility == 0, needMonitor: a.monitoring == 0, needPost: a.post == 0,
+	}
+}
 
 func Displays() []Display {
 	var screens [32]C.GlideScreen

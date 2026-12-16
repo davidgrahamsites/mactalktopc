@@ -21,8 +21,12 @@ Run `./packaging/build.sh` on Apple silicon with Xcode command line tools and Go
 3. For a local download, enter the displayed HTTP address in the PC browser.
 4. Run the downloaded **Glidepair.exe**. Keep both computers on the same private IPv4 subnet. Enter the Mac IPv4 address or paste the download link in the Windows panel if discovery fails.
 5. Check all four groups of the code on both screens. Choose **Codes match** on each computer only if the groups agree.
-6. Select **Check access** on the Mac. Allow Accessibility and Input Monitoring for Glidepair in System Settings when prompted. Check access again if the second permission is still missing.
-7. Choose **Allow control** on each computer. This gives the other computer access to the unlocked desktop. Use it only with a computer you trust.
+6. On the Mac, select **Open Accessibility**. Turn on **Glidepair** in **System Settings → Privacy & Security → Accessibility**.
+7. Return to **Desk**. If it asks for **Input Monitoring**, open that page and turn on **Glidepair**. Choose **Quit & Reopen** if asked.
+8. Select **Allow control** on the Mac. Select **Allow control** on Windows. Only allow a computer you trust.
+9. Wait for **Move through the right edge** if the Mac sits on the left. Release all keys and mouse buttons. Move through the middle of the Mac’s right edge. Return through the Windows screen’s left edge. Reverse the directions if you swap the layout.
+
+If Glidepair is missing from a settings list, click **Show Glidepair in Finder**. Drag the selected app into the permission list. A previous ad hoc build can leave a switch that looks enabled for an older signature. If macOS keeps prompting, remove only the old Glidepair row with **−**. Add the current app from Finder. Turn on the new row. Return to Desk. A password field can pause input. Click outside it before testing.
 
 Both apps use the default browser for the local control panel. Keep the app running. Reopen the panel from the Mac menu bar or Windows notification area. Closing the tab leaves the connector running. Use **Quit Glidepair** to close it.
 
@@ -44,7 +48,7 @@ Messages uses the paired local connection. It works independently of screen shar
 
 ## Copy and paste both ways
 
-1. Run Glidepair 0.4.0 on both computers. Check the version under **Details**.
+1. Use Mac 0.4.1 and Windows 0.4.0 or compatible later builds. Check the version under **Details**.
 2. Open **Desk** on the Mac and the PC. Under **Mac ↔ Windows clipboard**, turn on the switch on each computer.
 3. Copy text or a link with **Ctrl+C** on Windows. Paste on the Mac with **⌘V**.
 4. Copy with **⌘C** on the Mac. Paste on Windows with **Ctrl+V**.
