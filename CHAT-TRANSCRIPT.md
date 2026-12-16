@@ -1,6 +1,6 @@
 # Glidepair project chat
 
-This is the public transcript through the request to share this chat on GitHub, December 16, 2026. It contains 142 visible messages, including questions, selected answers and progress updates. The order follows the original conversation. The quotes show what was said at the time. Older proposals, builds, time limits and network instructions can be out of date.
+This is the public transcript through the Windows download and App Opener Hub checks, December 16, 2026. It contains 158 visible messages, including questions, selected answers and progress updates. The order follows the original conversation. The quotes show what was said at the time. Older proposals, builds, time limits and network instructions can be out of date.
 
 Start with the [current project handoff](HANDOFF.md), [Windows guide](WINDOWS-CODEX.md), [decision log](DECISIONS.md), [plans](plans/CONTEXT.md) and [test record](evidence/media-clipboard.md). Use the [Windows release](https://github.com/davidgrahamsites/mactalktopc/releases/tag/v0.4.0) for the download.
 
@@ -18,6 +18,7 @@ Private LAN addresses and device paths have been replaced with labels or reposit
 - [Network diagnosis and Windows signing](#network-diagnosis-and-windows-signing)
 - [GitHub branches and Codex handoff](#github-branches-and-codex-handoff)
 - [Release and project sync request](#release-and-project-sync-request)
+- [Release, Mac launcher and first Windows download](#release-mac-launcher-and-first-windows-download)
 
 ## Project scope and computer setup
 
@@ -959,3 +960,81 @@ Private LAN addresses and device paths have been replaced with labels or reposit
 ### 142 · User
 
 > please also upload the transcript of this chat and all it's context to the github so that my codex on the window computer can read it... I want to sync this project between the two codexs
+
+## Release, Mac launcher and first Windows download
+
+### 143 · Codex update
+
+> I’ll check the Windows build against the release record, find your app opener hub, and prepare a project transcript for Windows Codex. The repository is public, so I’ll keep private network details, credentials and hidden system context out of the upload.
+
+### 144 · Codex update
+
+> I verified the Windows executable against the recorded SHA-256 and checked all seven icon sizes. The GitHub connector doesn’t support release uploads, so I’ll use the GitHub CLI. I’ll also run the ICM checks on the updated project handoff.
+
+### 145 · Codex update
+
+> I found App Opener Hub running on the Mac. I’ll use the computer-use skill to add Glidepair through the hub’s own controls. I’ll use the verification skill to check the saved entry and compare the public download with the original executable.
+
+### 146 · Codex update
+
+> I recovered 142 visible messages through your request to publish the chat. I’ve removed private addresses and changed local file links to repository links. App Opener Hub is running, so I’ll add Glidepair to the live app using the desktop controls. The Orca CLI isn’t installed.
+
+### 147 · Codex update
+
+> Encountered expired desktop session
+
+### 148 · Codex update
+
+> The [Windows release](https://github.com/davidgrahamsites/mactalktopc/releases/tag/v0.4.0) is published. I’ll check the download without signing in. The desktop control session expired, so I’ll use the hub’s saved registry to add Glidepair and verify the entry.
+
+### 149 · Codex update
+
+> [Download Glidepair.exe for Windows 11](https://github.com/davidgrahamsites/mactalktopc/releases/download/v0.4.0/Glidepair.exe). I downloaded it without signing in and verified the executable and checksum byte for byte. You can download it from either network. Pairing still requires the same private subnet. Windows may show an unknown publisher warning because the build is unsigned.
+
+### 150 · User
+
+> where to start it on ip address?
+
+### 151 · Codex update
+
+> On Windows, open Glidepair and go to **Desk → Connect manually**. Enter `[previous Mac IPv4]` and click **Connect**. I’ll recheck that Mac address now. Your PC last showed `[PC IPv4]`, so it needs to join the Mac’s network first. The GitHub download works from either network.
+
+### 152 · Codex
+
+> **Correction — the Mac has changed networks. Use `[current Mac IPv4]`.** I just verified it. That matches the PC’s last reported subnet. The Mac is already running Glidepair.
+>
+> 1. Open **Glidepair.exe** on Windows.
+> 2. In **Desk**, find **Connect with the Mac address or download link**.
+> 3. Enter `[current Mac IPv4]` and click **Connect**.
+> 4. If a code already appears, compare it with the Mac’s code and approve on both computers only if they match.
+>
+> Enter the address in Glidepair. The browser download is [here](https://github.com/davidgrahamsites/mactalktopc/releases/download/v0.4.0/Glidepair.exe).
+
+### 153 · User
+
+> no, i need to get it on the windows computer that's otherwise not connected
+
+### 154 · Codex update
+
+> You can download Glidepair before pairing. If the Windows PC has internet, type **`github.com/davidgrahamsites/mactalktopc/releases`** into Edge and click **Glidepair.exe** under **Assets**. I’ll also refresh the Mac’s local download address so you can use it without internet.
+
+### 155 · Codex
+
+> Which connection does the Windows PC have right now? This determines how it can receive the installer.
+> - It’s on the Mac’s Wi-Fi or Ethernet, but Glidepair isn’t installed
+> - It has internet access on another network
+> - It has no network connection at all
+
+### 156 · User
+
+> **Which connection does the Windows PC have right now? This determines how it can receive the installer.**
+>
+> It’s on the Mac’s Wi-Fi or Ethernet, but Glidepair isn’t installed
+
+### 157 · Codex
+
+> **On Windows, open Microsoft Edge.** Press **Ctrl+L**, type **`[local download link removed]`** and press **Enter**. This downloads `Glidepair.exe` directly from the Mac. No pairing or internet is needed. I verified the file. The link is live until about **9:45 AM Pacific**.
+
+### 158 · Codex update
+
+> I confirmed the Glidepair tile appears in App Opener Hub under **Utilities**. I’ll update the Windows handoff with the network change and the browser download steps, so the other Codex session sees the current setup.

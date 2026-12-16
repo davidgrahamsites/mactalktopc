@@ -66,3 +66,7 @@ The two computers reported different private subnets. Keep same-subnet pairing. 
 ## 2026-12-16 • Public Windows release and project history
 
 The owner requested a direct Windows download from GitHub Releases, a Glidepair entry in App Opener Hub on the Mac, and the project conversation for Windows Codex. Use the public repository to share the project history, decisions, verification and handoff across both branches. Keep machine addresses, private paths, session details and credentials out of the public transcript. Read the peer branch at handoff. Keep the live workspaces separate.
+
+## 2026-12-16 • First install on Windows
+
+The owner confirmed the PC is on the Mac’s local network and still needs the app. Use the complete Mac download link in the Windows browser before pairing. Keep the current personal addresses out of the public instructions.

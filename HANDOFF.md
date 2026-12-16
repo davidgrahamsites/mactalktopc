@@ -4,7 +4,7 @@ The Mac build produces both apps in [release](release). Keep one current build p
 
 ## Sync the two Codex workspaces
 
-Read the [Windows guide](WINDOWS-CODEX.md), [project decisions](DECISIONS.md), [test record](evidence/media-clipboard.md) and [project chat](CHAT-TRANSCRIPT.md). The chat captures the visible conversation through the request to publish this handoff. Git shares committed project files. It does not copy live sessions or approvals.
+Read the [Windows guide](WINDOWS-CODEX.md), [project decisions](DECISIONS.md), [test record](evidence/media-clipboard.md) and [project chat](CHAT-TRANSCRIPT.md). The chat captures the visible conversation through the first Windows download instructions and Mac launcher checks. Git shares committed project files. It does not copy live sessions or approvals.
 
 1. Run `git status --short --branch` in the local clone. Keep existing work intact.
 2. Run `git fetch origin mac windows`. If offline, report the age of the last available commit.
@@ -18,7 +18,7 @@ Both branches started at `1d3ed67`. The GitHub release targets that build. The n
 
 ## 2026-12-16 · Glidepair 0.4.0
 
-Start with the [Windows Codex brief](WINDOWS-CODEX.md) and [0.4.0 checks](evidence/media-clipboard.md). The last reported PC and Mac used different /24 networks. Join the same private subnet before testing discovery or the Mac download. The Windows executable is unsigned. The packaging script can use a trusted publisher signer when configured.
+Start with the [Windows Codex brief](WINDOWS-CODEX.md) and [0.4.0 checks](evidence/media-clipboard.md). The Mac changed networks. The owner confirmed the PC now uses the same Wi-Fi or Ethernet network. The old download address expired. The refreshed local link served the correct file in a Mac-side test. Recheck both addresses if discovery fails. The Windows executable is unsigned. The packaging script can use a trusted publisher signer when configured.
 
 Enable both clipboard switches on both computers to send new images and files automatically. The host keeps the currently selected temporary files while the app runs. A copy in Messages still needs Save. Test paste and cancellation in both directions on a real pair. Keep all addresses, credentials, pairing data and clipboard samples out of public commits.
 
@@ -45,6 +45,13 @@ The initial plan called for shared fixtures for two named threads. Test a quoted
 Go owns the protocol and desk. Go with native Objective-C and C adapters runs on the Mac. Go calls Win32 on Windows. The two OS roles are symmetric for control. The Mac listens and the PC dials. A new connection remembers the peer key. Control and screen sharing need a fresh grant after a disconnect.
 
 The [plan index](plans/CONTEXT.md) separates proposals from checks. The [decision record](DECISIONS.md) identifies the user priorities. The [panel contract](_shared/panel.md) and [native contract](_shared/native.md) define the interfaces.
+
+## First download on a PC without Glidepair
+
+1. On the Mac, open **App Opener Hub → Utilities → Glidepair**. Search for Glidepair if needed. The Mac entry and its icon were verified.
+2. Choose **Start download link** in Glidepair. If the Mac has changed networks since the link started, choose **Stop link** first.
+3. On Windows, open Edge and press Ctrl+L. Type the entire address shown by the Mac, including http:// and port 8787. Press Enter. No existing pairing is needed.
+4. Check the downloaded executable against the Mac panel or the GitHub release checksum. Start the Windows app. For manual pairing, enter only the current Mac IPv4 address in the Windows app.
 
 ## Windows distribution
 

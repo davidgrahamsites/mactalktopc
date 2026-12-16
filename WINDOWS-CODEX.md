@@ -10,9 +10,13 @@ The public download works even when the computers are on different networks. The
 
 Read the [project transcript](CHAT-TRANSCRIPT.md), [handoff](HANDOFF.md) and [decisions](DECISIONS.md). On an existing clone, run `git fetch origin mac windows` and read `git show origin/mac:HANDOFF.md` for the Mac’s latest status. On a new PC, use the clone command below. Work on the `windows` branch.
 
+## If Glidepair is missing on Windows
+
+To download directly from the Mac, open Glidepair in App Opener Hub under Utilities. Choose **Start download link**. In Edge on the PC, press Ctrl+L. Enter the full address displayed by the Mac, including port 8787. Press Enter. After a network change, stop the old link and start a new one on the Mac. Each link expires after two hours. After download and verification, start the Windows app and compare pairing codes.
+
 ## Start with the connection
 
-The reported Mac and Windows addresses were on different private IPv4 subnets. Both used a /24 mask. The old error appeared before a socket opened. Windows SmartScreen is a separate issue.
+The original Mac and Windows addresses were on different private IPv4 subnets. Both used a /24 mask. The Mac has since joined the PC network. A Mac-side check verified the new download link. The live PC test is pending. The old error appeared before a socket opened. Windows SmartScreen is a separate issue.
 
 1. Check the active Windows adapter with `ipconfig`. Keep the output private.
 2. Compare the network prefix with the address on the Mac. With mask 255.255.255.0, the first three numbers must match. The last number must differ.
