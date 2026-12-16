@@ -15,6 +15,8 @@
 
 8. Report InputStatus only to the authenticated local panel. Check platform readiness, both grants and displays before routing input. Handle input-help through the platform allowlist outside the session lock.
 
+9. Expose update status and controls only in authenticated local requests and native menus. Release the panel and LAN ports on Quit before the updater starts a replacement.
+
 ## Outputs
 Session owner and HTTP handlers
 

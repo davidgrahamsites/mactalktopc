@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestOnlyWindowsBinary(t *testing.T) {
@@ -81,5 +82,15 @@ func TestExpiryAndRestart(t *testing.T) {
 	s.close(old)
 	if s.server != now {
 		t.Fatal("old timer canceled current share")
+	}
+}
+
+func TestDownloadStopsWhenMacIPChanges(t *testing.T) {
+	share := &Share{url: "http://192.168.1.2:8787/", server: &http.Server{}, timer: time.NewTimer(time.Hour)}
+	if url, _ := share.StatusFor("10.0.0.5  192.168.1.2"); url == "" {
+		t.Fatal("valid secondary address removed")
+	}
+	if url, _ := share.StatusFor("192.168.1.20"); url != "" || share.server != nil {
+		t.Fatal("old download left active")
 	}
 }

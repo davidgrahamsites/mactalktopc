@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"strings"
 	"sync"
 	"time"
 )
@@ -41,10 +42,28 @@ func (s *Share) Status() (string, string) {
 	return s.url, s.digest
 }
 
+// StatusFor stops the temporary download if its IP is no longer on the Mac.
+// The user can choose to start a fresh link on the new network.
+func (s *Share) StatusFor(addresses string) (string, string) {
+	s.mu.Lock()
+	url, digest, server := s.url, s.digest, s.server
+	s.mu.Unlock()
+	if server != nil {
+		for _, ip := range strings.Fields(addresses) {
+			if url == "http://"+net.JoinHostPort(ip, port)+"/" {
+				return url, digest
+			}
+		}
+		s.close(server)
+		return "", digest
+	}
+	return url, digest
+}
+
 func (s *Share) verified() ([]byte, error) {
 	f, err := os.Open(s.path)
 	if err != nil {
-		return nil, errors.New("keep Glidepair.exe next to Glidepair.app and try again")
+		return nil, errors.New("reinstall Glidepair.app to restore the Windows download")
 	}
 	defer f.Close()
 	info, err := f.Stat()

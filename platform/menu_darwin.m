@@ -1,11 +1,20 @@
 #import <AppKit/AppKit.h>
 #import <stdatomic.h>
+#import <stdlib.h>
 #import "_cgo_export.h"
 
-@interface GlidepairMenuActions : NSObject
+static const NSInteger addressTag = 100;
+
+@interface GlidepairMenuActions : NSObject <NSMenuDelegate>
 @end
 
 @implementation GlidepairMenuActions
+- (void)menuNeedsUpdate:(NSMenu *)menu {
+    char *label = goGlideMenuAddress();
+    [menu itemWithTag:addressTag].title = [NSString stringWithUTF8String:label];
+    free(label);
+}
+
 - (void)performMenuAction:(NSMenuItem *)sender {
     goGlideMenu((int)sender.tag);
 }
@@ -53,7 +62,13 @@ void gpMenuInstall(void) {
     }
     actions = [GlidepairMenuActions new];
     NSMenu *menu = [[NSMenu alloc] initWithTitle:@"Glidepair"];
-    NSArray *titles = @[@"Open Glidepair", @"Messages", @"Stop control and sharing", @"Quit Glidepair"];
+    menu.delegate = actions;
+    NSMenuItem *address = [menu addItemWithTitle:@"Mac IPv4" action:NULL keyEquivalent:@""];
+    address.tag = addressTag;
+    address.enabled = NO;
+    [menu addItem:NSMenuItem.separatorItem];
+    NSArray *titles = @[@"Open Glidepair", @"Messages", @"Stop control and sharing",
+                        @"Check for updates…", @"Quit Glidepair"];
     for (NSInteger index = 0; index < titles.count; index++) {
         if (index == 2 || index == 3) [menu addItem:NSMenuItem.separatorItem];
         NSMenuItem *command = [menu addItemWithTitle:titles[index]

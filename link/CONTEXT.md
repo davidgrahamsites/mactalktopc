@@ -10,6 +10,8 @@ Use the local IPv4 interfaces, the Mac address field from ../app/actions.go and 
 4. Discover the Mac by broadcast. Recheck the bare IP before each connection on port 49172. Compare TLS identities and bound frames.
 5. Report the first private IPv4 interface and subnet to the download service.
 
+6. Release the listener before a local restart. Stop accepting new connections during shutdown.
+
 ## Outputs
 MacAddress returns a validated IPv4 address or a message for the setup panel. Service provides authenticated peer transport.
 PCAddresses lists eligible PC addresses with prefix lengths. Addresses lists bare Mac addresses for copying.

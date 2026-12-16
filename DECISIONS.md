@@ -74,3 +74,10 @@ The owner confirmed the PC is on the Mac’s local network and still needs the a
 ## 2026-12-16 • Mac input repair
 
 The owner confirmed pairing and a blocked input setup. Both macOS switches appeared enabled. macOS rejected an earlier ad hoc build’s Accessibility signature. The owner approved using a local Apple Development identity, restarting Glidepair and clearing its two stale permission entries. Approval of control and macOS permissions stays with the owner. Keep the Windows 0.4.0 file unchanged. Make the Mac steps explicit.
+
+## 2026-12-16 • Updates and Mac address
+
+- Publish both development builds on GitHub Releases. The owner approved inclusion of the Mac signing certificate name and team ID. Keep the signing keys on the release Mac.
+- Show **Check for updates** on both computers. Automatically install a verified update on Quit. Offer **Install & Restart** for immediate installation.
+- Keep the current Mac IPv4 address visible before and after pairing. Include it in the Mac menu. Keep it separate from the temporary Windows download link.
+- Check GitHub at launch and every six hours. Provide a per-computer switch. Use a dedicated Ed25519 release key. Keep control, clipboard data and Messages on the LAN.

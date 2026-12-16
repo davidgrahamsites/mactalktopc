@@ -39,6 +39,7 @@ func (s *Session) Panel(files fs.FS, launch bool) (bool, error) {
 	token := hex.EncodeToString(b[:])
 	s.url = "http://" + panelAddr + "/#" + token
 	server := &http.Server{Handler: s.routes(files, token), ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 25 * time.Second, WriteTimeout: 25 * time.Second}
+	s.closePanel = server.Close
 	go server.Serve(ln)
 	if launch {
 		if e := platform.Open(s.url); e != nil {

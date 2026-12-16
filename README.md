@@ -4,19 +4,30 @@ Use one mouse and keyboard with your M1 Mac and Windows 11 PC. Keep both Codex j
 
 ## Download for Windows 11 x64
 
-[Download Glidepair.exe for Windows](https://github.com/davidgrahamsites/mactalktopc/releases/download/v0.4.0/Glidepair.exe) · [Release notes and SHA-256](https://github.com/davidgrahamsites/mactalktopc/releases/tag/v0.4.0)
+[Download Glidepair.exe for Windows](https://github.com/davidgrahamsites/mactalktopc/releases/latest/download/Glidepair.exe) · [Release notes and SHA-256](https://github.com/davidgrahamsites/mactalktopc/releases/latest)
 
 This unsigned development build can trigger a Windows publisher warning. Keep SmartScreen enabled. Compare the file with [the recorded SHA-256](evidence/Glidepair.exe.sha256). You can download it from any network. Connect the PC and Mac to the same private IPv4 subnet before pairing.
+
+## Mac and Windows updates
+
+[Download Glidepair for Apple silicon](https://github.com/davidgrahamsites/mactalktopc/releases/latest/download/Glidepair-mac-arm64.zip). This development package uses an Apple Development signature. It is not notarized. Keep macOS security protections enabled.
+
+1. For a build older than 0.5.0, quit Glidepair from its menu. Install the new build once. Keep the app in a local folder you can write to. Keep the Mac app named Glidepair.app.
+2. Select **Check for updates** in Desk, Messages or the native menu. Wait for **Up to date** or the download progress.
+3. Finish active transfers. Choose **Quit Glidepair** to install a ready update on exit. Choose **Install & Restart** to apply it now and reopen. Closing the browser tab leaves the app running.
+4. Turn off **Auto updates** on either computer to stop scheduled checks and installation on exit. Manual checks and **Install & Restart** remain available.
+
+Glidepair checks GitHub Releases at launch and every six hours. Checks require internet access. GitHub receives a normal HTTPS request. Messages, clipboard contents and pairing data stay on your computers. A failed check leaves the LAN connection available. Both apps check the signed release index, package size and SHA-256 before installation. The Mac also checks the existing signing requirement. A partial download will be retried on a later check.
 
 ## Start from source
 
 Read the [Windows Codex handoff](WINDOWS-CODEX.md) for the Windows build and the latest test checklist. Use the mac branch on the Mac and the windows branch on the PC. Both branches contain the full project.
 
-Run `./packaging/build.sh` on Apple silicon with Xcode command line tools and Go installed. The script makes both apps in `release/` and checks their icons. Keep build outputs outside Git. Publish a verified Windows executable as a release asset.
+Run `./packaging/build.sh` on Apple silicon with Xcode command line tools and Go installed. The script makes both apps in `release/` and checks their icons. Keep build outputs outside Git. Follow the [release instructions](packaging/CONTEXT.md) for signed updates.
 
 ## Connect
 
-1. Open `release/Glidepair.app` on the Mac.
+1. Open `release/Glidepair.app` on the Mac. Find **Mac IP** at the top of Desk or Messages, or open the Glidepair menu. Click the address in the panel to copy it. If there is more than one, choose the address on the PC’s subnet.
 2. Download the Windows executable from the link above. For a local download, choose **Start download link** on the Mac.
 3. For a local download, enter the displayed HTTP address in the PC browser.
 4. Run the downloaded **Glidepair.exe**. Keep both computers on the same private IPv4 subnet. Enter the Mac IPv4 address or paste the download link in the Windows panel if discovery fails.
@@ -48,7 +59,7 @@ Messages uses the paired local connection. It works independently of screen shar
 
 ## Copy and paste both ways
 
-1. Use Mac 0.4.1 and Windows 0.4.0 or compatible later builds. Check the version under **Details**.
+1. Use 0.5.0 or later on both computers. Check the version under **Details**.
 2. Open **Desk** on the Mac and the PC. Under **Mac ↔ Windows clipboard**, turn on the switch on each computer.
 3. Copy text or a link with **Ctrl+C** on Windows. Paste on the Mac with **⌘V**.
 4. Copy with **⌘C** on the Mac. Paste on Windows with **Ctrl+V**.

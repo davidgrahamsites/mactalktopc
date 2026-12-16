@@ -3,8 +3,10 @@ package link
 
 import (
 	"edges/state"
+	"io"
 	"net"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -12,11 +14,14 @@ const port = "49172"
 const beacon = "glidepair-v1"
 
 type Service struct {
-	Mac    bool
-	Store  *state.Store
-	Dial   chan string
-	Serve  func(*Peer)
-	Report func(string)
+	mu       sync.Mutex
+	closed   bool
+	listener io.Closer
+	Mac      bool
+	Store    *state.Store
+	Dial     chan string
+	Serve    func(*Peer)
+	Report   func(string)
 }
 type subnet struct {
 	ip   net.IP
@@ -76,11 +81,35 @@ func (s *Service) session(raw net.Conn) {
 	p.StartWriter()
 	s.Serve(p)
 }
+
+// Close releases discovery or the TCP listener before a local restart.
+func (s *Service) Close() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.closed = true
+	if s.listener != nil {
+		s.listener.Close()
+		s.listener = nil
+	}
+}
+func (s *Service) register(c io.Closer) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed {
+		c.Close()
+		return false
+	}
+	s.listener = c
+	return true
+}
 func (s *Service) Run() error {
 	if s.Mac {
 		ln, e := net.Listen("tcp4", ":"+port)
 		if e != nil {
 			return e
+		}
+		if !s.register(ln) {
+			return nil
 		}
 		defer ln.Close()
 		for {
@@ -133,6 +162,9 @@ func (s *Service) discover() {
 	c, e := net.ListenUDP("udp4", &net.UDPAddr{Port: 49172})
 	if e != nil {
 		s.Report("Enter the Mac address for a direct connection.")
+		return
+	}
+	if !s.register(c) {
 		return
 	}
 	defer c.Close()

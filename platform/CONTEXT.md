@@ -15,6 +15,7 @@ types.go, ../_shared/native.md, ../app/http.go, ../app/actions.go, ../panel/mess
 8. Use ClipboardMedia and SetClipboardMedia for native images and regular local files. Use PNG or local paths at this boundary. Reject cut operations on Windows. Keep private, origin and OS history markers intact.
 9. Report protected sessions first. On the Mac, check Accessibility, Input Monitoring and event posting access in the same order as Request. Report retry when the input tap or hooks are inactive.
 10. Open a Mac settings pane or reveal the running app in Finder only after a local click. Derive the bundle path from the running executable.
+11. Read the Mac address from MenuAddress when the menu opens. Send update-check from either native menu. The app owns the actual update check.
 
 ## Outputs
 Native event loop, display functions, Menu, Indicator, Unread and OpenMessages.
@@ -26,6 +27,7 @@ ClipboardVersion, ClipboardText and SetClipboardText only adapt OS calls. The ap
 
 ## Human check
 Unplug the HDMI monitor and check that its bounds disappear.
+Open the Mac menu before and after a network change. Compare the address with the panel. Select Check for updates… on each computer. Confirm the update check starts and both apps stay open.
 Check the panel before and after granting each Mac permission. Confirm it still requires Allow control on both desktops. Lock and unlock one desktop. Confirm control stays off until granted again.
 Click each settings shortcut. Confirm the matching pane opens with no change to the permission. Check that Finder selects the running Glidepair.app.
 Close Messages. Receive a reply. Check the unread count in the tray or menu.

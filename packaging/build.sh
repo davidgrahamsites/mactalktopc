@@ -49,6 +49,7 @@ else
   windows="$stage/Glidepair.exe"
 fi
 digest=$(shasum -a 256 "$windows" | cut -d " " -f 1)
+cp "$windows" "$app/Contents/Resources/Glidepair.exe"
 CGO_ENABLED=1 GOARCH=arm64 GOOS=darwin go build -trimpath -ldflags="-s -w -X main.windowsSHA256=$digest" -o "$app/Contents/MacOS/Glidepair" .
 plutil -lint "$app/Contents/Info.plist"
 # TCC records the designated requirement when the user grants access. An
@@ -80,5 +81,9 @@ file "$app/Contents/MacOS/Glidepair" "$windows"
 python3 packaging/icon_resources.py verify "$windows"
 if [[ "$check" == 1 ]]; then exit 0; fi
 if [[ -d release/Glidepair.app ]]; then mv release/Glidepair.app "$stage/previous.app"; fi
-mv "$app" release/
-if [[ "$mac_only" == 0 ]]; then mv -f "$stage/Glidepair.exe" release/; fi
+if ! mv "$app" release/; then
+  if [[ -d "$stage/previous.app" ]]; then mv "$stage/previous.app" release/Glidepair.app; fi
+  exit 1
+fi
+ln -s "Glidepair.app/Contents/Resources/Glidepair.exe" "$stage/download"
+mv -f "$stage/download" release/Glidepair.exe

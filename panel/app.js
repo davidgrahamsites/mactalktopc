@@ -1,3 +1,4 @@
+import { connectionTools } from './updates.js'
 import { inputGuide, inputStep } from './input-guide.js'
 import * as api from './api.js'
 import { diagram } from './diagram.js'
@@ -26,6 +27,8 @@ function report(error) {
   dismiss = setTimeout(() => show('error',false),8500)
 }
 
+const tools = connectionTools(poll, report)
+
 async function poll() {
   clearTimeout(timer)
   const id = ++revision
@@ -50,9 +53,10 @@ function unavailable(note) {
   $('messages').disabled = true
   display(false,false,'')
   current = null
+  tools.paint(null)
   show('workspace',false)
   show('offline',true)
-  text('offline',note)
+  text('offline', tools.restarting ? 'Glidepair is restarting. Use the new panel when it opens.' : note)
   text('link',closed ? 'Closed' : 'Offline')
   $('link').classList.remove('online')
 }
@@ -151,8 +155,7 @@ function paint(s) {
   text('code',s.Code)
   show('pair',!s.Mine)
   show('setup',!connected)
-  show('address',s.Mac)
-  text('ip',s.Addr || 'Checking network…')
+  tools.paint(s)
   download(s)
   show('dial',!s.Mac && !s.Code)
   text('pcAddress',s.Addr ? 'This PC · ' + s.Addr : 'No private IPv4 address. Check Wi-Fi or Ethernet.')
@@ -312,9 +315,12 @@ function confirmAction(op) {
   const quit = op === 'quit'
   const dialog = $('confirm')
   text('question',quit ? 'Quit Glidepair?' : 'Forget the other computer?')
-  text('consequence',quit ? 'This ends control and screen sharing. Both Codex jobs can keep running.' :
+  const update = current?.Update
+  const install = update?.Automatic && update.Phase === 'ready'
+  text('consequence',quit ? 'This ends control and screen sharing. Both Codex jobs can keep running.' +
+    (install ? ' Glidepair will install the downloaded update before closing.' : '') :
     'This disconnects the pair and stops pending messages and file transfers. Compare new codes before you connect again.')
-  text('yes',quit ? 'Quit Glidepair' : 'Forget computer')
+  text('yes',quit ? (install ? 'Install & Quit' : 'Quit Glidepair') : 'Forget computer')
   dialog.returnValue = ''
   dialog.onclose = () => {
     if (dialog.returnValue !== 'ok') return

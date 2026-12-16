@@ -1,0 +1,82 @@
+/* Shared by the Desk header and the narrower Messages window. */
+#connectionTools {
+  --label: #435d7b;
+  display: flex; flex: 1 0 100%; gap: 7px 18px; align-items: center; flex-wrap: wrap;
+  color: var(--label); font-size: 13px; line-height: 1.35; padding: 9px 0;
+  border-top: 1px solid var(--line); font-weight: 600;
+}
+main > header #connectionTools { border-color: #bbcee6; padding-bottom: 0 }
+#address, #updateControls, #updateControls label, #updateState {
+  display: flex; align-items: center; gap: 9px; min-width: 0;
+}
+#address { position: relative }
+#connectionTools button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 32px; padding: 5px 10px; font-size: 13px; border-radius: 8px; line-height: 1.35;
+}
+#connectionTools .ip-copy {
+  color: var(--ink); background: #f5f9ff; border: 1px solid #cddbec;
+  font-variant-numeric: tabular-nums; padding-inline: 9px;
+}
+#connectionTools .ip-copy:hover { background: #e5efff; border-color: #a0bae2 }
+#connectionTools code { font: 600 13px var(--mono); user-select: all }
+.ip-copy svg { color: var(--blue) }
+#connectionTools .ip-copy.copied { color: #006258; background: #e1faf2 }
+.ip-copy.copied svg { display: none }
+.ip-copy.copied::after { content: '✓'; width: 16px }
+#copyFeedback { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+#otherIPs { cursor: pointer; margin: 0 }
+#otherIPs summary { color: var(--blue); font-size: 12px; white-space: nowrap; list-style: none; padding: 6px 0 }
+#otherIPs summary::-webkit-details-marker { display: none }
+.ip-options {
+  position: absolute; left: 0; top: calc(100% + 4px); z-index: 8; width: max-content;
+  padding: 12px; border-radius: 12px; background: white; border: 1px solid var(--line);
+  box-shadow: 0 8px 32px #122b5529; cursor: default;
+}
+#connectionTools .ip-options strong { font-size: 13px; letter-spacing: 0 }
+#otherList { margin-top: 8px; display: grid; gap: 6px; max-height: 36vh; overflow-y: auto }
+#otherList .ip-copy { justify-content: space-between }
+#updateControls { margin-left: auto; gap: 18px }
+#updateVersion { font: 600 12px var(--mono); white-space: nowrap }
+#updateControls label { gap: 6px; font: inherit; letter-spacing: normal; cursor: pointer; white-space: nowrap }
+#updateAutomatic {
+  appearance: none; -webkit-appearance: none; border: none; border-radius: 14px;
+  width: 32px; height: 20px; min-height: 0; margin: 0; padding: 3px; cursor: pointer; background: #60748c;
+}
+#updateAutomatic::before { content: ""; display: block; background: white; width: 14px; height: 14px; border-radius: 50% }
+#updateAutomatic:checked { background: var(--blue) }
+#updateAutomatic:checked::before { transform: translateX(12px) }
+#updateAutomatic:disabled { opacity: .55; cursor: default }
+#updateCheck { color: var(--blue); background: #ecf3ff; border: 1px solid #c7dafa }
+#updateCheck:enabled:hover { background: #d9e8ff }
+#updateState {
+  flex: 1 0 100%; flex-wrap: wrap; gap: 7px 14px;
+  justify-content: flex-end; text-align: right; font-size: 12px;
+}
+#updateStatus { overflow-wrap: anywhere; max-height: 4.3em; overflow-y: auto }
+#updateState[data-phase="ready"], #updateState[data-phase="error"] {
+  justify-content: space-between; text-align: left; padding: 8px 10px; font-size: 13px;
+  background: #e8f2ff; color: #173f81; border-radius: 10px;
+}
+#updateState[data-phase="ready"] #updateStatus { flex: 1 1 0; min-width: 0; max-height: none }
+#updateState[data-phase="error"] { background: #fff0e7; color: #943716 }
+#updateProgress { accent-color: var(--blue); width: min(220px,100%) }
+@media (max-width: 790px) {
+  #connectionTools { gap: 6px 12px }
+  #updateControls { gap: 10px }
+}
+@media (max-width: 715px) {
+  #updateControls { flex: 1 0 100%; justify-content: space-between }
+  #updateState { justify-content: flex-start; text-align: left }
+  #updateControls label { margin-left: auto }
+  #updateControls, #address { font-size: 12px }
+  #connectionTools button { font-size: 12px; padding: 5px 8px }
+}
+@media (max-width: 410px) {
+  #updateCheck svg { display: none }
+  #updateControls { gap: 6px; flex-wrap: wrap }
+  #updateVersion { font-size: 11px }
+  #updateAutomatic { width: 28px; height: 17px }
+  #updateAutomatic::before { width: 11px; height: 11px }
+  #updateAutomatic:checked::before { transform: translateX(11px) }
+}

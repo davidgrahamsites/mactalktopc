@@ -17,6 +17,7 @@ import (
 )
 
 type Settings struct {
+	DisableUpdates        bool
 	ShareText, ShareMedia bool
 	ChatLocal, ChatRemote string
 	ChatConfirmed         bool

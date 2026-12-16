@@ -6,6 +6,7 @@ import (
 	"edges/link"
 	"edges/platform"
 	"edges/state"
+	"edges/updater"
 	"embed"
 	"io/fs"
 	"log"
@@ -37,9 +38,10 @@ func main() {
 		log.Fatal(err)
 	}
 	s := app.New(d, runtime.GOOS == "darwin", filepath.Join(home, "Downloads", "Glidepair Inbox"), filepath.Join(dir, "receipts"))
+	s.Updates = updater.New(dir, !d.Get().DisableUpdates)
 	if runtime.GOOS == "darwin" {
 		if executable, e := os.Executable(); e == nil {
-			s.Download = download.New(filepath.Join(filepath.Dir(executable), "..", "..", "..", "Glidepair.exe"), windowsSHA256)
+			s.Download = download.New(filepath.Join(filepath.Dir(executable), "..", "Resources", "Glidepair.exe"), windowsSHA256)
 		}
 	}
 	files, _ := fs.Sub(panel, "panel")
@@ -55,7 +57,14 @@ func main() {
 	if !ok {
 		return
 	}
-	go func() { <-s.Quit; os.Exit(0) }()
+	s.Updates.Start()
+	go func() {
+		<-s.Quit
+		if err := s.Shutdown(); err != nil {
+			log.Print("Update installation failed: ", err)
+		}
+		os.Exit(0)
+	}()
 	go s.Tick()
 	go s.ClipboardLoop()
 	go func() {
@@ -63,6 +72,7 @@ func main() {
 			s.Network.Report("Local port unavailable. Close the other copy of Glidepair.")
 		}
 	}()
+	platform.MenuAddress(link.Addresses)
 	platform.Menu(s.Menu)
 	platform.Run(s.Physical)
 }

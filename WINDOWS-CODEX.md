@@ -1,14 +1,18 @@
-# Glidepair 0.4.0 for Windows Codex
+# Glidepair 0.5.0 for Windows Codex
 
 Use this brief to discuss the shared Mac and Windows build. Read the Windows branch first. This is a development build for two computers that belong to one user.
 
 ## Start here on Windows
 
-[Download Glidepair.exe](https://github.com/davidgrahamsites/mactalktopc/releases/download/v0.4.0/Glidepair.exe) · [Release page](https://github.com/davidgrahamsites/mactalktopc/releases/tag/v0.4.0) · [SHA-256](evidence/Glidepair.exe.sha256)
+[Download Glidepair.exe](https://github.com/davidgrahamsites/mactalktopc/releases/latest/download/Glidepair.exe) · [Release page](https://github.com/davidgrahamsites/mactalktopc/releases/latest) · [SHA-256](evidence/Glidepair.exe.sha256)
 
 The public download works even when the computers are on different networks. The app still needs a shared private subnet to pair. This Windows build is unsigned.
 
 Read the [project transcript](CHAT-TRANSCRIPT.md), [handoff](HANDOFF.md) and [decisions](DECISIONS.md). On an existing clone, run `git fetch origin mac windows` and read `git show origin/mac:HANDOFF.md` for the Mac’s latest status. On a new PC, use the clone command below. Work on the `windows` branch.
+
+Quit a pre-0.5.0 version from the Windows notification area before opening the new file. Check **Mac IP** on the Mac panel or menu. Enter that address in Glidepair on Windows.
+
+Use **Check for updates** in the notification area, Desk or Messages. With **Auto updates** enabled, the app checks at launch and every six hours. It installs a verified release on Quit. Use **Install & Restart** to update sooner. Keep the app on a writable local drive. Check that the new version opens and the previous executable is removed. Retest pairing, Messages and input in both directions. Keep SmartScreen enabled.
 
 ## If Glidepair is missing on Windows
 
@@ -22,7 +26,7 @@ The original Mac and Windows addresses were on different private IPv4 subnets. B
 2. Compare the network prefix with the address on the Mac. With mask 255.255.255.0, the first three numbers must match. The last number must differ.
 3. Put both computers on the same private LAN. Check Ethernet, guest Wi-Fi and VPN routing if the prefixes differ. Leave IP assignment automatic.
 4. Open Glidepair on both computers. Let the PC find the Mac. For manual setup, enter the Mac IPv4 address or paste its Glidepair download link. Compare all pairing code groups on both displays before approving.
-5. Check **Details** for Mac **0.4.1** and Windows **0.4.0**. The Mac permission repair needs no Windows update. A previous copy may still be running in the notification area.
+5. Check **Details** for Mac **0.5.0** and Windows **0.5.0**. A previous copy may still be running in the notification area.
 
 The Mac advertises on UDP 49172. The PC connects to the Mac on TCP 49172. The optional two-hour download uses TCP 8787 on the Mac. The control panel uses loopback only. Keep discovery, download and pairing local. Never post real addresses, pairing codes, credentials or clipboard contents to GitHub.
 

@@ -7,6 +7,7 @@
   <title>Glidepair</title>
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="updates.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -26,6 +27,7 @@
     </button>
     <button id="quit" class="quiet" disabled>Quit</button>
   </div>
+  <div id="connectionTools" class="wrap" hidden></div>
 </header>
 <main class="wrap">
   <div id="offline" role="status">Opening the local panel…</div>
@@ -134,7 +136,6 @@
           </section>
         </div>
         <div class="strip" id="setup">
-          <div id="address"><span class="over">Mac IPv4 address</span><div id="ip" class="mono"></div></div>
           <form id="dial" hidden>
             <label for="ipv4">Connect with the Mac address or download link</label>
             <div class="actions"><input id="ipv4" required placeholder="Mac IPv4 or Glidepair link" aria-describedby="pcAddress dialIssue" autocomplete="off" maxlength="96" spellcheck="false">
@@ -234,7 +235,7 @@
         <p>Start Skydive in the ChatGPT desktop app. Try “In Glidepair, open Screens.”</p>
         <p>Skydive can see what you display. Keep private work off screen. Confirm control and transfers yourself.</p>
       </div>
-      <p><a href="notices.txt" target="_blank" rel="noopener noreferrer">Third-party notices</a> · Glidepair 0.4.1</p>
+      <p><a href="notices.txt" target="_blank" rel="noopener noreferrer">Third-party notices</a> · Glidepair 0.5.0</p>
     </section>
   </div>
   <div id="error" role="alert" hidden></div>

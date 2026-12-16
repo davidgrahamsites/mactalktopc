@@ -54,8 +54,26 @@ func (s *Session) action(a Action) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.closing {
+		return errors.New("Glidepair is closing")
+	}
 	v := a.Value
 	switch a.Op {
+	case "update-check", "update-auto":
+		if s.Updates == nil {
+			return errors.New("updates unavailable")
+		}
+		if a.Op == "update-check" {
+			s.Updates.Check()
+			return nil
+		}
+		if v != "on" && v != "off" {
+			return errors.New("choose on or off")
+		}
+		if err := s.Store.Change(func(c *state.Settings) { c.DisableUpdates = v == "off" }); err != nil {
+			return err
+		}
+		s.Updates.Automatic(v == "on")
 	case "clipboard":
 		return s.changeClipboard(v, false)
 	case "clipboard-media":
@@ -67,7 +85,17 @@ func (s *Session) action(a Action) error {
 			s.view.MediaStatus = "Transfer canceled."
 			s.publish()
 		}
-	case "quit":
+	case "quit", "update-install":
+		if a.Op == "update-install" {
+			if s.Updates == nil || s.Updates.Snapshot().Phase != "ready" {
+				return errors.New("wait for a verified update")
+			}
+			if s.view.MediaID != "" || s.incoming != nil || s.outgoing != nil {
+				return errors.New("finish or cancel the transfer before restarting")
+			}
+			s.restart = true
+		}
+		s.closing = true
 		s.stop("Closing")
 		if s.peer != nil {
 			go s.peer.Close()
@@ -162,10 +190,13 @@ func (s *Session) snapshot() View {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	v := s.view
+	if s.Updates != nil {
+		v.Update = s.Updates.Snapshot()
+	}
 	v.Unread = s.unread()
 	if s.Download != nil {
 		v.DownloadAvailable = true
-		v.DownloadURL, v.DownloadHash = s.Download.Status()
+		v.DownloadURL, v.DownloadHash = s.Download.StatusFor(addr)
 	}
 	v.Addr = addr
 	v.Paired = s.Store.Get().Pin != ""
@@ -188,6 +219,9 @@ func (s *Session) snapshot() View {
 // Menu is invoked from the system tray or the macOS menu bar.
 func (s *Session) Menu(op string) {
 	switch op {
+	case "update-check":
+		_ = s.action(Action{Op: op})
+		platform.Open(s.url)
 	case "open":
 		platform.Open(s.url)
 	case "messages":
@@ -197,4 +231,22 @@ func (s *Session) Menu(op string) {
 	case "stop", "quit":
 		s.action(Action{Op: op})
 	}
+}
+
+// Shutdown releases single-instance and LAN ports before a replacement starts.
+func (s *Session) Shutdown() error {
+	s.Network.Close()
+	if s.Download != nil {
+		s.Download.Stop()
+	}
+	if s.closePanel != nil {
+		_ = s.closePanel()
+	}
+	if s.Updates == nil {
+		return nil
+	}
+	s.mu.Lock()
+	restart := s.restart
+	s.mu.Unlock()
+	return s.Updates.Finish(restart)
 }

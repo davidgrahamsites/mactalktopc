@@ -27,6 +27,9 @@ var (
 // the input-hook thread, including when the user leaves the menu open.
 func Menu(handler func(string)) { trayCommand = handler }
 
+// Only the Mac displays its address in the menu.
+func MenuAddress(func() string) {}
+
 func Indicator(armed, sharing bool) {
 	var bits uint32
 	if armed {
@@ -139,7 +142,7 @@ func (t *tray) popup(w, at uintptr) {
 	if n := trayBadge(); n != "" {
 		messages += " (" + n + ")"
 	}
-	for i, title := range []string{"Open Glidepair", messages, "Stop control and sharing", "Quit Glidepair"} {
+	for i, title := range []string{"Open Glidepair", messages, "Stop control and sharing", "Check for updates…", "Quit Glidepair"} {
 		if i == 2 || i == 3 {
 			add.Call(menu, 0x800, 0, 0)
 		} // MF_SEPARATOR
@@ -163,6 +166,8 @@ func (t *tray) popup(w, at uintptr) {
 	case 3:
 		go trayCommand("stop")
 	case 4:
+		go trayCommand("update-check")
+	case 5:
 		t.notify(2)
 		t.installed = false
 		winUser.NewProc("DestroyWindow").Call(w)

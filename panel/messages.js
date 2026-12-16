@@ -1,3 +1,4 @@
+import { connectionTools } from './updates.js'
 import * as api from './api.js'
 import {Threads, id} from './message-threads.js'
 import {$, element, button, sidebar, timeline, summary, size} from './message-view.js'
@@ -15,6 +16,27 @@ function note(text) {
   if (text) toast = setTimeout(() => note(''), 6000)
 }
 const report = e => note(e.message || 'Check the local Glidepair app.')
+
+// The thread revision does not change when the network address or update changes.
+const tools = connectionTools(refreshTools, report)
+let toolTimer, requestID = 0
+async function refreshTools() {
+  clearTimeout(toolTimer)
+  const id = ++requestID
+  let delay = 3500
+  try {
+    const s = await api.state()
+    if (id !== requestID) return
+    tools.paint(s)
+    if (['checking', 'downloading'].includes(s.Update?.Phase)) delay = 650
+  } catch {
+    if (id === requestID) tools.paint(null)
+  } finally {
+    if (id === requestID) toolTimer = setTimeout(refreshTools, document.hidden ? 12000 : delay)
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshTools() })
+refreshTools()
 
 async function poll() {
   clearTimeout(pollTimer)

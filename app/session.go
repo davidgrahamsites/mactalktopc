@@ -9,12 +9,14 @@ import (
 	"edges/messages"
 	"edges/platform"
 	"edges/state"
+	"edges/updater"
 	"slices"
 	"sync"
 	"time"
 )
 
 type View struct {
+	Update                                                                      updater.Status
 	InputStatus                                                                 string
 	CanMedia, ShareMedia, OtherMedia                                            bool
 	MediaStatus, MediaID                                                        string
@@ -30,6 +32,9 @@ type View struct {
 	Latency                                                                     int64
 }
 type Session struct {
+	Updates               *updater.Manager
+	closePanel            func() error
+	closing, restart      bool
 	mediaIn               chan mediaPacket
 	clipOrder             uint64
 	localCopy             bool
@@ -121,6 +126,10 @@ func (s *Session) Physical(e platform.Event) bool {
 }
 func (s *Session) serve(p *link.Peer) {
 	s.mu.Lock()
+	if s.closing {
+		s.mu.Unlock()
+		return
+	}
 	s.peer = p
 	s.view.Peer = p.Addr
 	s.view.Code = p.Code

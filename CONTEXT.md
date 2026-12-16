@@ -11,6 +11,8 @@ DECISIONS.md and HANDOFF.md
 5. Use [HANDOFF.md](HANDOFF.md) to coordinate the mac and windows branches. Use [CHAT-TRANSCRIPT.md](CHAT-TRANSCRIPT.md) for the historical conversation. Keep device details private.
 6. Use [clipmedia](clipmedia/CONTEXT.md) for temporary file and image copies. Keep them separate from Messages.
 
+7. Use [updater](updater/CONTEXT.md) for checks and scheduling. Use [feed](feed/CONTEXT.md) for signed GitHub releases. Only [macinstall](macinstall/CONTEXT.md) and [wininstall](wininstall/CONTEXT.md) can replace the installed app.
+
 ## Outputs
 Local release/Glidepair.app, release/Glidepair.exe, evidence/ and [Windows Codex handoff](WINDOWS-CODEX.md)
 

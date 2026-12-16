@@ -14,6 +14,12 @@ Read the [Windows guide](WINDOWS-CODEX.md), [project decisions](DECISIONS.md), [
 
 ### Current handoff
 
+Glidepair 0.5.0 adds **Check for updates** to Desk, Messages and the native menus. The Mac also shows **Mac IP** when paired. See [update verification](evidence/updates.md). Quit any older Windows copy and install [Glidepair.exe](https://github.com/davidgrahamsites/mactalktopc/releases/latest/download/Glidepair.exe) once. Check the Mac address on the PC’s private subnet. Verify **Up to date** on both computers. Test an upgrade on Windows 11 with the next signed release.
+
+Use [packaging](packaging/CONTEXT.md) on the release Mac. Reuse the installed Mac signing identity and the separate release key. Never commit either private key. Keep both apps on the same version and publish the signed index together with the two packages.
+
+## 2026-12-16 · Mac access repair 0.4.1
+
 Mac 0.4.1 is installed with an Apple Development signature. The original Windows 0.4.0 executable is unchanged. The Mac reconnected to the Windows PC after the repair. The owner must approve the current Mac build and allow control on both computers. Check actual pointer travel in both directions. Keep the Windows release unchanged for this Mac repair. See [Mac access checks](evidence/mac-access.md).
 
 The Swift hub points to the local release bundle. Keep that path. Future local Mac updates should reuse the installed certificate. Use `./packaging/build.sh --mac-only --check` to verify compatibility before installing. A fresh checkout requires a signing identity to preserve permissions across builds. Never reset permissions in build scripts.
