@@ -107,3 +107,23 @@ func TestLandingCoordinateAccuracy(t *testing.T) {
 		}
 	}
 }
+
+func TestHorizontalSweepStopsAtGap(t *testing.T) {
+	for _, gap := range []int{0, 1} {
+		displays := []Display{
+			{ID: "internal", W: 200, H: 300, Primary: true},
+			{ID: "HDMI", X: 200 + gap, W: 200, H: 300},
+			{ID: "third", X: 400 + gap, W: 200, H: 300},
+		}
+		for _, delta := range []int{450, 1000} {
+			x, y := move(displays, 5, 50, delta, 0)
+			if gap != 0 && x != 199 || gap == 0 && x != min(599, 5+delta) || y != 50 {
+				t.Fatal("right", gap, delta, x, y)
+			}
+			x, y = move(displays, 595, 50, -delta, 0)
+			if gap != 0 && x != 201 || gap == 0 && x != max(0, 595-delta) || y != 50 {
+				t.Fatal("left", gap, delta, x, y)
+			}
+		}
+	}
+}

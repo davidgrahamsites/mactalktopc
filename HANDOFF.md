@@ -14,6 +14,12 @@ Read the [Windows guide](WINDOWS-CODEX.md), [project decisions](DECISIONS.md), [
 
 ### Current handoff
 
+## 2026-12-17 · Glidepair 0.6.1
+
+Use [the edge hold plan](plans/edge-hold/final.md) and [current checks](evidence/edge-hold.md). This replaces the simple contact rule in 0.6.0. Update both apps. Choose **Desk → Edge switching** and **Allow control** on both. The older 0.6.0 protocol still works. The computer with the physical mouse applies its installed switching rules.
+
+With another Mac app in front, reach the left edge and push farther left. Reverse far inside Windows. Only Windows should move. Touch the Windows right edge. Push farther right to return. Repeat in the opposite direction. Use Esc or Stop for recovery. Record the actual hardware result separately. No pairing or Mac privacy settings need to be reset.
+
 ## 2026-12-17 · Glidepair 0.6.0
 
 Both apps now have Edge switching, Local only and Screen clicks. Read [release checks](evidence/pointer-release.md). See [the combined design](plans/pointer-handoff/final.md) and [the original failure](evidence/pointer-modes.md) for background.

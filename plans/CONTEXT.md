@@ -39,3 +39,5 @@ Trace a disconnected HDMI display from the display map to the corresponding chec
 For Messages, trace a file from the selected thread to the Save action and the recovery check.
 
 For 0.6.0 use [input safety](pointer-reliability/final.md) and [release verification](pointer-delivery/final.md). The three previous pointer plans are the design record.
+
+For 0.6.1 use [the exclusive edge hold](edge-hold/final.md). It replaces the earlier rules for simple edge contact and reversal during handoff.

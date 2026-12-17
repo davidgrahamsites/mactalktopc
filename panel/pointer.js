@@ -22,15 +22,33 @@ function blocked(s, peer) {
     'Use Check for updates on the ' + peer + '. Both computers need Glidepair 0.6.0 or later for remote input.']
 }
 
-function handoff(s, peer, side) {
-  const opposite = side === 'right' ? 'left' : 'right'
+// Both ends report pending and returning. Keep the marker on the last
+// confirmed desktop until the transfer completes.
+export function edgeTrip(s) {
+  const transition = s.Mode === 'pending' || s.Mode === 'returning'
+  const sourceHere = transition ? s.Origin : s.Mode !== 'receiving'
+  const sourceMac = sourceHere === s.Mac
+  const right = sourceMac === s.Left
+  return {
+    source:sourceMac ? 'Mac' : 'Windows PC',
+    target:sourceMac ? 'Windows PC' : 'Mac',
+    depart:right ? 'right' : 'left',
+    back:right ? 'left' : 'right',
+    activeMac:s.Mode === 'local' || s.Mode === 'pending' ? sourceMac : !sourceMac
+  }
+}
+
+function handoff(s) {
+  const {source,target,depart,back} = edgeTrip(s)
+  const hold = 'The ' + source + ' pointer stays frozen'
+  const goal = 'Touching the ' + back + ' edge keeps control on the ' + target + '. Push farther ' + back + ' with the same mouse to return.'
   switch (s.Mode) {
-    case 'pending': return ['Switching to the ' + peer, 'Waiting for the pointer to land. Press Esc to cancel.']
-    case 'returning': return ['Returning the pointer', 'Wait for the handoff to finish. Press Esc to stop.']
-    case 'receiving': return ['The ' + peer + ' has control', 'The pointer is here. Press Esc to stop remote control.']
-    case 'sending': return ['Controlling the ' + peer, 'Move back through its ' + opposite + ' edge to return here.']
-    case 'local': return ['Move through the ' + side + ' edge',
-      'Release all keys and mouse buttons. Move through the marked edge. Return with the same mouse through the ' + opposite + ' edge of the ' + peer + '.']
+    case 'pending': return ['Switching to the ' + target, hold + ' while the ' + target + ' takes control. Press Esc to cancel.']
+    case 'returning': return ['Returning to the ' + source, hold + ' until the ' + target + ' confirms the push past its ' + back + ' edge. Press Esc to stop.']
+    case 'receiving': return ['Controlled by the ' + source, goal + ' Press Esc to stop.']
+    case 'sending': return ['Controlling the ' + target, goal]
+    case 'local': return ['Push past the ' + depart + ' edge',
+      'Release all keys and mouse buttons. Touching the edge keeps control here. Push farther ' + depart + ' to switch to the ' + target + '. Push past its ' + back + ' edge to return.']
     default: return ['Waiting for local input', 'Press Esc to stop.']
   }
 }
@@ -51,7 +69,7 @@ export function deskStep(s, peer) {
     'Allow the ' + peer + ' to control this desktop. ' +
     (same && s.OtherArmed ? 'The other computer is ready.' : instruction) + ' Press Esc to stop.', 'Allow control', 'arm']
   if (!same || !s.OtherArmed) return ['Waiting for the ' + peer, instruction]
-  return handoff(s, peer, s.Mac === s.Left ? 'right' : 'left')
+  return handoff(s)
 }
 
 function screenStep(s, peer) {
@@ -73,14 +91,15 @@ function screenStep(s, peer) {
   return ['One click approved', 'Select Target one click to freeze this view for up to 4 seconds. Click once on the image.']
 }
 
-function activity(s, peer, local) {
+function activity(s, local) {
   if (s.Recovery) return 'Recovery required'
   if (edgeReady(s)) {
+    const {source,target} = edgeTrip(s)
     switch (s.Mode) {
-      case 'sending': return 'Pointer on ' + peer
-      case 'receiving': return 'Pointer on ' + local + ' · Controlled by ' + peer
-      case 'pending': return 'Switching to ' + peer
-      case 'returning': return 'Returning the pointer'
+      case 'sending':
+      case 'receiving': return 'Pointer on ' + target + ' · ' + source + ' pointer frozen'
+      case 'pending': return 'Switching to ' + target
+      case 'returning': return 'Returning to ' + source
       case 'local': return 'Edge switching on · Pointer on ' + local
       default: return 'Control paused'
     }
@@ -116,7 +135,7 @@ export function pointerControls(s, page, connected, local, peer, changingMode) {
   $('activity').hidden = !(s.Recovery || showGrant || s.Sharing)
   $('activity').classList.toggle('recovery', Boolean(s.Recovery))
   $('activity').classList.toggle('ready', !s.Sharing && edgeReady(s) && s.Mode === 'local')
-  $('usage').textContent = activity(s, peer, local)
+  $('usage').textContent = activity(s, local)
   $('broadcast').textContent = s.Sharing ? 'Sharing the ' + local + ' screen' : ''
   const [title, help, button, op] = screenStep(s, peer)
   $('clickTitle').textContent = s.Viewing ? peer + ' · ' + title : title

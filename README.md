@@ -1,6 +1,6 @@
 # Glidepair
 
-Use one mouse and keyboard with your M1 Mac and Windows 11 PC. Keep both Codex jobs running in their own workspaces. Use Glidepair **0.6.0** on both computers for pointer control. Older peers can stay linked while you update.
+Use one mouse and keyboard with your M1 Mac and Windows 11 PC. Keep both Codex jobs running in their own workspaces. Use Glidepair **0.6.1** on both computers for firm edge switching. Older peers can stay linked while you update.
 
 ## Download for Windows 11 x64
 
@@ -35,7 +35,7 @@ Run `./packaging/build.sh` on Apple silicon with Xcode command line tools and Go
 6. On the Mac, select **Open Accessibility**. Turn on **Glidepair** in **System Settings → Privacy & Security → Accessibility**.
 7. Return to **Desk**. If it asks for **Input Monitoring**, open that page and turn on **Glidepair**. Choose **Quit & Reopen** if asked.
 8. Select **Desk → Edge switching** on each computer. Select **Allow control** on each computer you trust.
-9. With Windows on the left, wait for **Move through the left edge** on the Mac. Release all keys and mouse buttons. Move through the middle of the Mac’s left edge. Return through the Windows right edge with the same mouse.
+9. With Windows on the left, wait for **Push past the left edge** on the Mac. Release all keys and mouse buttons. Reach the Mac’s left edge. Push farther left. Only Windows should move. Reach the Windows right edge with the same mouse. Push farther right to return.
 
 If Glidepair is missing from a settings list, click **Show Glidepair in Finder**. Drag the selected app into the permission list. A previous ad hoc build can leave a switch that looks enabled for an older signature. If macOS keeps prompting, remove only the old Glidepair row with **−**. Add the current app from Finder. Turn on the new row. Return to Desk. A password field can pause input. Click outside it before testing.
 
@@ -100,7 +100,7 @@ Select one of three modes. Starting Glidepair leaves control off. An existing la
 ### Edge switching checks
 
 - Use **Swap sides** on the Mac if the drawing is reversed. Allow control again on both after changing sides.
-- Move beyond the outside edge toward the other computer. Move back through the same edge to return. There is no dwell delay. The keyboard follows the pointer.
+- Touching the edge keeps control on the current computer. Push outward in one short stroke. Glidepair counts six movement units in 180 ms. There is no dwell delay. The keyboard follows the pointer. While Windows has control, reversing in the middle of the screen keeps the Mac pointer fixed. Keep using your normal Mac app. Glidepair can stay in the background.
 - Release keys and mouse buttons before switching. A drag stays on its original computer. Send a file in **Messages**.
 - Each computer keeps its own monitor layout. One outermost vertical edge on each connects the computers. For tied edges, Glidepair prefers the primary display, then a stable display ID. A halfway crossing lands halfway down the destination. Internal monitor boundaries stay local.
 - Check **Details** after plugging in HDMI or changing display resolution. Allow control again when the map is correct. A lock, sleep, link loss or local takeover can also disarm input.

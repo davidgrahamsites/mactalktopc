@@ -31,3 +31,5 @@ See updates.md for 0.5.0. Distinguish mock update tests, local package checks an
 Use [pointer-modes.md](pointer-modes.md) for routing probes, mechanism sources and mode reviews. Keep a physical test separate from the two simulated routers.
 
 See [0.6.0 checks](pointer-release.md) for the two improvement reviews and build evidence. The earlier pointer-modes.md describes the starting build.
+
+Use [edge-hold.md](edge-hold.md) for the 0.6.1 push, reversal and release checks.

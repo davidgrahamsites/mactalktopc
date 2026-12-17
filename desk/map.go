@@ -50,16 +50,44 @@ func crossing(d Display, right bool, x, y, dx int) bool {
 	return (right && x >= side(d, true) && dx > 0) || (!right && x <= d.X && dx < 0)
 }
 
-// Move across adjacent local monitors. Clamp to the current monitor if the path ends in a gap.
+// Move through adjacent displays. For a horizontal sweep, walk every
+// intervening seam at the destination row. An overshoot lands on the last
+// reachable pixel. A gap, even a one-pixel gap, ends the sweep.
 func move(ds []Display, x, y, dx, dy int) (int, int) {
-	var cur = ds[0]
+	cur := ds[0]
 	for _, d := range ds {
-		if inside(d, x+dx, y+dy) {
-			return x + dx, y + dy
-		}
 		if inside(d, x, y) {
 			cur = d
+			break
 		}
 	}
-	return clamp(x+dx, cur.X, cur.X+cur.W-1), clamp(y+dy, cur.Y, cur.Y+cur.H-1)
+	nx, ny := x+dx, y+dy
+	if ny < cur.Y || ny >= cur.Y+cur.H {
+		// Vertical or diagonal move into another row of the desktop.
+		for _, d := range ds {
+			if inside(d, nx, ny) {
+				return nx, ny
+			}
+		}
+	} else {
+		for !inside(cur, nx, ny) {
+			// Every step advances strictly towards nx, even on mirrored layouts.
+			nextX := cur.X - 1
+			if nx >= cur.X+cur.W {
+				nextX = cur.X + cur.W
+			}
+			found := false
+			for _, d := range ds {
+				if inside(d, nextX, ny) {
+					cur = d
+					found = true
+					break
+				}
+			}
+			if !found {
+				break
+			}
+		}
+	}
+	return clamp(nx, cur.X, cur.X+cur.W-1), clamp(ny, cur.Y, cur.Y+cur.H-1)
 }

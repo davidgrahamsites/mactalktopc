@@ -1,6 +1,9 @@
 package desk
 
-import "time"
+import (
+	"maps"
+	"time"
+)
 
 // The session serializes all calls, including the completion passed to Verify.
 // Apply queues ordinary input. Verify queues a move and reports whether the
@@ -17,6 +20,9 @@ type Control struct {
 	Forward       func(bool)
 	Fail          func()
 	X, Y          int
+	// PushDistance is outward travel after contact. Zero accepts immediate crossings.
+	PushDistance int
+	push         edgePush
 
 	physical, forward, discard map[int]bool
 	trip                       *handoff
@@ -38,11 +44,13 @@ func (c *Control) Expired(now time.Time) bool {
 }
 
 func (c *Control) Home() {
+	c.push = edgePush{}
 	sending := c.Origin()
-	if sending && len(c.forward) > 0 {
-		// The destination owns these releases. Reset releases them there.
-		// Their physical repeats and ups must not leak into a local app.
-		c.discard = c.forward
+	if sending && len(c.physical) > 0 {
+		// Entry required an empty hand. Every press still held was either
+		// suppressed during the transition or belongs to the destination.
+		// Keep repeats and unmatched releases out of local applications.
+		c.discard = maps.Clone(c.physical)
 	}
 	c.trip = nil
 	c.forward = nil
@@ -85,6 +93,9 @@ func held(m map[int]bool, e Event) map[int]bool {
 }
 
 func (c *Control) Physical(e Event) (consume, stop bool) {
+	if e.Kind != "move" || !c.Active() || len(c.physical) > 0 {
+		c.push = edgePush{}
+	}
 	if e.Kind == "stop" {
 		return false, true
 	}
@@ -97,17 +108,16 @@ func (c *Control) Physical(e Event) (consume, stop bool) {
 		}
 		return true, false
 	}
-	if !c.Active() {
-		return false, c.trip != nil
+	if !c.Active() || c.trip != nil && (!c.current() || c.Expired(time.Now())) {
+		// The session stops synchronously. Consume the triggering event
+		// on the source, even if it arrived just before the timeout tick.
+		return c.Origin(), c.trip != nil
 	}
 	if e.Kind == "key" && e.Key == 41 && e.Down && c.Mode != "local" {
 		return true, true
 	}
 	if c.Mode == "local" {
 		return c.local(e)
-	}
-	if !c.current() || c.Expired(time.Now()) {
-		return false, true
 	}
 	if !c.Origin() {
 		// A real action at the destination has priority. Tagged events
@@ -143,8 +153,11 @@ func (c *Control) local(e Event) (bool, bool) {
 		}
 		return false, false
 	}
-	if len(c.physical) != 0 || !crossing(d, right, e.X, e.Y, e.DX) {
+	if len(c.physical) != 0 {
 		return false, false
+	}
+	if goNow, consume := c.push.local(e, d, right, c.Mac, c.PushDistance, time.Now()); !goNow {
+		return consume, false
 	}
 	c.next++
 	c.begin(c.next, true)
@@ -157,22 +170,25 @@ func (c *Control) local(e Event) (bool, bool) {
 }
 
 func (c *Control) wait(e Event) (bool, bool) {
-	outboundRight := c.right()
-	returning := c.Mode == "returning"
-	if returning {
-		outboundRight = !outboundRight
+	// Neither desktop is a safe recipient for a click, key or wheel while
+	// the landing is unconfirmed. Swallow the corresponding up and repeats
+	// even if a Stop or a successful return intervenes. Esc was handled first.
+	if e.Kind != "move" {
+		c.discard = held(c.discard, e)
+		return true, false
 	}
-	if e.Kind != "move" || outboundRight && e.DX < 0 || !outboundRight && e.DX > 0 {
-		c.cancel()
-		// A click, wheel, key or reversal stays local. A canceled return
-		// has already handed off control and requires fresh grants.
-		return false, returning
-	}
-	if !returning {
+	if c.Mode == "pending" {
+		// Follow signed motion while waiting for the landing. Limit the
+		// displacement to the reachable desktop so pushing against its far
+		// edge never accumulates a distance the user must later undo.
 		t := c.trip
-		t.dx = clamp(t.dx+clamp(e.DX, -8192, 8192), -8192, 8192)
-		t.dy = clamp(t.dy+clamp(e.DY, -8192, 8192), -8192, 8192)
+		dx := clamp(t.dx+clamp(e.DX, -8192, 8192), -8192, 8192)
+		dy := clamp(t.dy+clamp(e.DY, -8192, 8192), -8192, 8192)
+		x, y := move(c.There, c.X+t.dx, c.Y+t.dy, dx-t.dx, dy-t.dy)
+		t.dx, t.dy = x-c.X, y-c.Y
 	}
+	// During return both confirmations must finish before any physical
+	// movement can reach the source. Never replay this motion on arrival.
 	return true, false
 }
 
@@ -182,14 +198,20 @@ func (c *Control) motion(dx, dy int) {
 	dx, dy = clamp(dx, -8192, 8192), clamp(dy, -8192, 8192)
 	right := !c.right()
 	remote := outer(c.There, right)
-	if len(c.forward) == 0 && inside(remote, c.X, c.Y) && crossing(remote, right, c.X+dx, c.Y+dy, dx) {
-		c.X, c.Y = side(remote, right), c.Y+dy
+	// Test the clamped destination, even when one fast event crosses a
+	// monitor seam or reaches a corner. Only the selected screen can return.
+	desiredX := c.X + dx
+	c.X, c.Y = move(c.There, c.X, c.Y, dx, dy)
+	eligible := len(c.forward) == 0 && len(c.physical) == 0 && inside(remote, c.X, c.Y) && crossing(remote, right, c.X, c.Y, dx)
+	if !eligible {
+		c.push = edgePush{}
+	}
+	if eligible && c.push.add(outward(desiredX-c.X, right), c.PushDistance, time.Now()) {
 		c.Mode = "returning"
 		c.trip.deadline = time.Now().Add(transitionLimit)
 		c.send("leave", c.position())
 		return
 	}
-	c.X, c.Y = move(c.There, c.X, c.Y, dx, dy)
 	c.send("input", c.position())
 }
 

@@ -11,4 +11,4 @@ Use platform/types.go for the event and display shapes. Supply a single native a
 
 - Pass images as PNG and files as absolute local paths between each native adapter and its local worker. Never send a source path across the network. Check the clipboard sequence at read and write. Reject protected and origin-tagged content.
 
-For Edge switching call SetForwarding on source ownership changes. Confirm landings with InjectVerified on the destination worker. Keep hook callbacks brief. Stop if the source drifts. Check InputNeutral and Released for each unresolved release before clearing Recovery.
+For Edge switching call SetForwarding on source ownership changes. Confirm landings with InjectVerified on the destination worker. Keep hook callbacks brief. On the Mac keep one crossing point. Check it on motion and during a hold. Never send the corrective move over the link. Stop if the position cannot be held. Leave the foreground application unchanged. Check InputNeutral and Released for each unresolved release before clearing Recovery.

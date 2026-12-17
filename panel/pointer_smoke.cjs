@@ -18,7 +18,7 @@ async function exercise(browser) {
     Mac:true, Paired:true, Online:true, Ready:true, Mode:'local', Left:false,
     Addr:'192.168.1.2', Displays:[mac], Other:[pc], PointerCapable:true,
     PointerMode:'edge', PeerMode:'local', Armed:false, OtherArmed:false,
-    Update:{Current:'0.6.0',Automatic:true,Phase:'idle'}
+    Update:{Current:'0.6.1',Automatic:true,Phase:'idle'}
   }
   let count = 0, verified = true, reject = false
   p.on('pageerror', err => errors.push(err.message))
@@ -63,6 +63,7 @@ async function exercise(browser) {
   }
   await p.goto(base+'#fixture')
   await wait('#next','Allow control')
+  await wait('#updateVersion','v0.6.1')
   await click('#next')
   await wait('#guide','choose Edge switching')
   assert.equal(await $('.selectedEdge').count(),0)
@@ -76,14 +77,44 @@ async function exercise(browser) {
   await wait('#mac .edgeHint','Primary')
   await change({Displays:[mac,{...mac,X:-1312,Primary:false,ID:'HDMI'}]})
   await wait('#mac .edgeHint','Display 2')
-  await change({Displays:[mac],Mode:'pending'})
-  await wait('#title','Switching to')
-  await change({Mode:'sending'})
-  await wait('#usage','Pointer on Windows')
-  await $('#pc.destination').waitFor()
-  await change({Mode:'returning'})
-  await wait('#title','Returning')
-  await change({Mode:'local'})
+  // Both panels must identify the same owner, even during a transition.
+  for (const left of [false,true]) {
+    for (const macSource of [true,false]) {
+      const source = macSource ? 'Mac' : 'Windows PC'
+      const target = macSource ? 'Windows PC' : 'Mac'
+      const sourceID = macSource ? '#mac' : '#pc'
+      const targetID = macSource ? '#pc' : '#mac'
+      const depart = macSource === left ? 'right' : 'left'
+      const back = depart === 'left' ? 'right' : 'left'
+      for (const origin of [true,false]) {
+        const here = origin === macSource
+        await change({Mac:here, Left:left, Displays:here?[mac]:[pc], Other:here?[pc]:[mac],
+          Origin:false,Mode:'local'})
+        await wait('#title','Push past the '+(origin ? depart : back)+' edge')
+        await wait('#guide','Touching the edge keeps control here')
+        await wait('#guide','Push farther '+(origin ? depart : back)+' to switch')
+        await wait('#guide','Push past its '+(origin ? back : depart)+' edge to return')
+        await change({Origin:origin,Mode:'pending'})
+        await wait('#title','Switching to the '+target)
+        await wait('#guide',source+' pointer stays frozen')
+        await $(sourceID+'.destination').waitFor()
+        await change({Mode:origin ? 'sending':'receiving'})
+        await wait('#usage','Pointer on '+target+' · '+source+' pointer frozen')
+        await wait('#guide','Touching the '+back+' edge keeps control on the '+target)
+        await wait('#guide','Push farther '+back+' with the same mouse to return')
+        await $(targetID+'.destination').waitFor()
+        assert.equal(await $('.destination').count(),1)
+        assert.ok(await $('[data-mode=local]').isEnabled())
+        if (origin && !left) for (const w of [420,320,1080]) await fit(w)
+        await change({Mode:'returning'})
+        await wait('#title','Returning to the '+source)
+        await wait('#guide',target+' confirms the push past its '+back+' edge')
+        await $(targetID+'.destination').waitFor()
+      }
+    }
+  }
+  await change({Mac:true,Left:false,Displays:[mac],Other:[pc],Mode:'local',Origin:false})
+  await wait('#title','left edge')
   await click('[data-mode=local]')
   await wait('#title','Local only')
   assert.equal(await $('#next').isVisible(),false)

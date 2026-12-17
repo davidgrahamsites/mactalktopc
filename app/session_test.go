@@ -98,7 +98,8 @@ func TestPairRouteAndTransfer(t *testing.T) {
 	id := b.snapshot().Offer.ID
 	must(t, b, "accept", id)
 	until(t, b, func() bool { return b.incoming != nil && len(b.incoming.Data) > 0 })
-	if !a.Physical(desk.Event{Kind: "move", X: 1439, Y: 350, DX: 2}) {
+	a.Physical(desk.Event{Kind: "move", X: 1439, Y: 350, DX: 2})
+	if !a.Physical(desk.Event{Kind: "move", X: 1439, Y: 350, DX: 6}) {
 		t.Fatal("no switch")
 	}
 	until(t, a, func() bool { return a.Desk.Mode == "sending" })

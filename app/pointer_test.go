@@ -56,8 +56,16 @@ func TestExclusiveMacToWindowsAndBack(t *testing.T) {
 	must(t, pc, "arm", edgeMode)
 	until(t, mac, mac.Desk.Active)
 	until(t, pc, pc.Desk.Active)
+	if mac.Physical(edge) || mac.snapshot().Mode != "local" {
+		t.Fatal("touch transferred control")
+	}
+	edge.DX = -5
+	if mac.Physical(edge) || mac.snapshot().Mode != "local" {
+		t.Fatal("partial push transferred control")
+	}
+	edge.DX = -1
 	if !mac.Physical(edge) {
-		t.Fatal("did not enter")
+		t.Fatal("complete push did not enter")
 	}
 	until(t, mac, func() bool { return mac.Desk.Mode == "sending" })
 	wantEvent(t, w, desk.Event{Kind: "move", X: 2557, Y: 800})
@@ -78,6 +86,15 @@ func TestExclusiveMacToWindowsAndBack(t *testing.T) {
 		t.Fatal("return leaked")
 	}
 	wantEvent(t, w, desk.Event{Kind: "move", X: 2559, Y: 800})
+	if mac.snapshot().Mode != "sending" || !mac.snapshot().Origin || pc.snapshot().Origin || len(m) != 0 {
+		t.Fatal("last pixel without push released Mac")
+	}
+	for _, dx := range []int{2, 3, 1} {
+		if !mac.Physical(desk.Event{Kind: "move", DX: dx}) {
+			t.Fatal("pressure leaked to Mac")
+		}
+		wantEvent(t, w, desk.Event{Kind: "move", X: 2559, Y: 800})
+	}
 	wantEvent(t, m, desk.Event{Kind: "move", X: 2, Y: 424})
 	until(t, pc, func() bool { return pc.Desk.Mode == "local" })
 	if mac.snapshot().Mode != "local" || !mac.snapshot().Armed {
@@ -198,6 +215,11 @@ func TestStopWhileModifierHeldBothDirections(t *testing.T) {
 		}
 		until(t, source, source.Desk.Active)
 		until(t, dest, dest.Desk.Active)
+		source.Physical(edge)
+		if source.snapshot().Mode != "local" {
+			t.Fatal("touch entered")
+		}
+		edge.DX *= 6
 		if !source.Physical(edge) {
 			t.Fatal("crossing failed")
 		}
@@ -217,5 +239,23 @@ func TestStopWhileModifierHeldBothDirections(t *testing.T) {
 		if !source.Physical(held) || source.Physical(edge) || len(local)+len(remote) > 0 {
 			t.Fatal("stale action after stop")
 		}
+	}
+}
+
+func TestFailedAnchorReleasesBothEnds(t *testing.T) {
+	mac, pc, _, w := pointerPair(t)
+	for _, s := range []*Session{mac, pc} {
+		must(t, s, "arm", edgeMode)
+	}
+	until(t, mac, mac.Desk.Active)
+	edge := desk.Event{Kind: "move", X: 0, Y: 424, DX: -6}
+	mac.Physical(edge)
+	mac.Physical(edge)
+	until(t, mac, func() bool { return mac.Desk.Mode == "sending" })
+	wantEvent(t, w, desk.Event{Kind: "move", X: 2557, Y: 800})
+	mac.Physical(desk.Event{Kind: "hold-failed"})
+	until(t, pc, func() bool { return pc.Desk.Mode == "local" && pc.grant() == 0 })
+	if mac.Physical(edge) || mac.snapshot().Armed || !strings.Contains(mac.snapshot().Notice, "hold the pointer") {
+		t.Fatal("source not released")
 	}
 }

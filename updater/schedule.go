@@ -19,7 +19,7 @@ import (
 	"edges/feed"
 )
 
-const Version = "0.6.0"
+const Version = "0.6.1"
 
 //go:embed release.pub
 var publicHex string

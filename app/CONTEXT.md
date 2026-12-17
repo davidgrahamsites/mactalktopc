@@ -17,7 +17,7 @@
 
 9. Expose update status and controls only in authenticated local requests and native menus. Release the panel and LAN ports on Quit before the updater starts a replacement.
 
-10. Keep the mode and approvals in pointer.go. Reject a stale arm value. Require compatible peers. Stop input on layout changes, permission loss or expired transitions. Recheck failed releases away from the session lock.
+10. Keep the mode and approvals in pointer.go. Set the firm push distance in New. Report Origin for both sides of a pending or returning trip. Clear grants on a failed hold. Reject a stale arm value. Require compatible peers. Stop input on layout changes, permission loss or expired transitions. Recheck failed releases away from the session lock.
 11. Let target.go authorize one click on a fresh captured primary display. Bind the reply to the same request and both grants. Mark lost replies unconfirmed. Keep hover and drag local.
 
 ## Outputs

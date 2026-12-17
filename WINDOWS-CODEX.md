@@ -1,4 +1,4 @@
-# Glidepair 0.6.0 for Windows Codex
+# Glidepair 0.6.1 for Windows Codex
 
 Use this brief to discuss the shared Mac and Windows build. Read the Windows branch first. This is a development build for two computers that belong to one user.
 
@@ -26,13 +26,13 @@ The original Mac and Windows addresses were on different private IPv4 subnets. B
 2. Compare the network prefix with the address on the Mac. With mask 255.255.255.0, the first three numbers must match. The last number must differ.
 3. Put both computers on the same private LAN. Check Ethernet, guest Wi-Fi and VPN routing if the prefixes differ. Leave IP assignment automatic.
 4. Open Glidepair on both computers. Let the PC find the Mac. For manual setup, enter the Mac IPv4 address or paste its Glidepair download link. Compare all pairing code groups on both displays before approving.
-5. Check **Details** for Mac **0.6.0** and Windows **0.6.0**. A previous copy may still be running in the notification area.
+5. Check **Details** for Mac **0.6.1** and Windows **0.6.1**. A previous copy may still be running in the notification area.
 
 The Mac advertises on UDP 49172. The PC connects to the Mac on TCP 49172. The optional two-hour download uses TCP 8787 on the Mac. The control panel uses loopback only. Keep discovery, download and pairing local. Never post real addresses, pairing codes, credentials or clipboard contents to GitHub.
 
 ## Permission and pointer check
 
-The real Mac and Windows PC linked. The Mac previously showed two enabled switches, but macOS rejected the Accessibility grant for an older ad hoc signature. The repaired Mac uses a development certificate. On the Mac, follow **Desk → Open Accessibility** and enable Glidepair. Do the same for Input Monitoring if Desk asks. Select **Edge switching** in Desk. Approve control on each computer after reconnecting. With Windows on the left, move through the middle of the Mac’s left edge. Return through the PC’s right edge with the same mouse. Check that only the receiving pointer moves. See the [three modes](README.md#move-across) and [release checks](evidence/pointer-release.md). Release buttons and keys before crossing. Keep the connection and each control grant separate when diagnosing a failure.
+The real Mac and Windows PC linked. The Mac previously showed two enabled switches, but macOS rejected the Accessibility grant for an older ad hoc signature. The repaired Mac uses a development certificate. On the Mac, follow **Desk → Open Accessibility** and enable Glidepair. Do the same for Input Monitoring if Desk asks. Select **Edge switching** in Desk. Approve control on each computer after reconnecting. With Windows on the left, push past the middle of the Mac’s left edge. Reverse direction in the middle of Windows. The Mac must stay fixed. Touch the PC’s right edge. Push farther right with the same mouse to return. Check that only the receiving pointer moves. See the [three modes](README.md#move-across) and [release checks](evidence/edge-hold.md). Release buttons and keys before crossing. Keep the connection and each control grant separate when diagnosing a failure.
 
 ## What changed
 

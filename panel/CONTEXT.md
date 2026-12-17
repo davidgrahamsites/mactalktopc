@@ -17,7 +17,7 @@ Follow ../plans/conversations/final.md and ../plans/thread-files/final.md for Me
 8. Distinguish the network link from input control. Show the missing Mac permission, an explicit settings button, Finder help, protected input and retry states. Wait for both control grants before showing the test edge.
 9. Keep the Mac IP visible in Desk, Screens, Send, Details and Messages. Prefer the active download host if it still appears in Addr. Show other private addresses separately. Copy only the address the user chose.
 10. Read Update from /state on each computer. Show the installed version, automatic setting, download progress, errors and ready state. Send update-check, update-auto and update-install through api.js. The app decides whether to install on quit.
-11. Read PointerMode, PeerMode, PointerCapable and Recovery from /state. Use mode to select edge, local or screens. Keep arm separate. Show the selected outer display and a single destination when both computers approve Edge switching.
+11. Read PointerMode, PeerMode, PointerCapable and Recovery from /state. Use mode to select edge, local or screens. Keep arm separate. Show the selected outer display and a single destination when both computers approve Edge switching. Use Origin for the direction of pending and returning transfers. Keep the marker on the last confirmed desktop. Show the frozen pointer and return edge on both computers. Explain that the pointer must reach the edge and then push farther outward to switch.
 12. Open Screens in view only. Require both Screen clicks choices, fresh approvals and a one-way share before targeting. Freeze one frame with X-Glidepair-Frame. Send its Frame, X and Y through /point on one completed primary click. Discard drag, lost capture, blur and expired frames. Keep targeting off until the user chooses it again.
 
 ## Outputs
@@ -33,7 +33,7 @@ Copy the Mac IP from a connected Desk and Messages. Check the same address at ph
 
 Check for updates on both computers. Turn automatic updates off and on. With a pending update, check the quit confirmation. Select Cancel. Check that Install & Restart stays available.
 
-Choose Edge switching on each computer. Allow control on each. Move through the marked edge. Check that only the destination pointer moves. Press Esc. Confirm that fresh approval is required.
+Choose Edge switching on each computer. Allow control on each. Touch the marked edge. Check that control stays local. Push past it. Check that only the destination pointer moves. Reverse part way. Check both panels show the same frozen pointer and return edge. Touch the return edge. Check that the source pointer stays frozen. Push farther outward. Check that control returns. Repeat with the other mouse. Press Esc. Confirm that fresh approval is required.
 
 Share one screen. Confirm that hovering over it sends nothing. Select Screen clicks and Allow one click on both computers. Try a drag, then a fresh Target one click on a harmless control. Confirm that only the click takes effect and both grants clear.
 

@@ -11,6 +11,9 @@ var (
 	sameDPI     = winUser.NewProc("AreDpiAwarenessContextsEqual")
 )
 
+// Windows never needs a corrective warp.
+var pinSource func(pointerPosition) bool
+
 // Windows keeps the prior physical point by rejecting the low-level mouse
 // event. ShowCursor is local to a GUI thread. Do not change other apps' cursors.
 func refreshForwarding() {}

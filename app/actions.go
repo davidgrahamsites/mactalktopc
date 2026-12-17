@@ -202,6 +202,7 @@ func (s *Session) snapshot() View {
 	v.Displays = s.Desk.Here
 	v.Other = s.Desk.There
 	v.Mode = s.Desk.Mode
+	v.Origin = s.Desk.Origin()
 	v.Left = s.Desk.Left
 	v.Sharing = s.sharing != 0
 	v.Viewing = s.watch != 0

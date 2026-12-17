@@ -17,7 +17,7 @@ import (
 
 type View struct {
 	PointerMode, PeerMode                                                       string
-	PointerCapable, Recovery                                                    bool
+	PointerCapable, Recovery, Origin                                            bool
 	Update                                                                      updater.Status
 	InputStatus                                                                 string
 	CanMedia, ShareMedia, OtherMedia                                            bool
@@ -92,7 +92,7 @@ func New(d *state.Store, mac bool, inbox, receipts string) *Session {
 	s := &Session{clipLocal: 1, mediaIn: make(chan mediaPacket, 48), copies: make(chan edit, 1), Store: d, inbox: inbox, receipts: receipts, Quit: make(chan struct{}, 1)}
 	s.Network = link.Service{Mac: mac, Store: d, Dial: make(chan string, 1), Serve: s.serve, Report: s.report}
 
-	s.Desk = desk.Control{Mac: mac, Left: !d.Get().Flip, Mode: "local", Send: func(p desk.Packet) { s.send(message{T: "control", Input: &p}) }}
+	s.Desk = desk.Control{PushDistance: desk.FirmPush, Mac: mac, Left: !d.Get().Flip, Mode: "local", Send: func(p desk.Packet) { s.send(message{T: "control", Input: &p}) }}
 	s.bindPointer(platform.Inject, platform.InjectVerified, platform.SetForwarding, platform.InputNeutral)
 	settings := d.Get()
 	s.view = View{PointerMode: edgeMode, ShareMedia: settings.Pin != "" && settings.ShareText && settings.ShareMedia, Clipboard: settings.Pin != "" && settings.ShareText, Mac: mac, Status: "Looking for your other computer", Label: d.Get().Label}

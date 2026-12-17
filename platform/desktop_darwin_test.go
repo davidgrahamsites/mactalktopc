@@ -35,3 +35,48 @@ func TestMacRejectsInvalidInputBeforePosting(t *testing.T) {
 		}
 	}
 }
+
+// Exercise the actual event bridge with a fake positioning adapter. No tap
+// is installed, no event is posted and no desktop coordinate is changed.
+func TestMacTapKeepsDeltasDuringHold(t *testing.T) {
+	oldHandle, oldPin := onPhysical, sender.pin
+	t.Cleanup(func() { sender.set(false); sender.pin = oldPin; onPhysical = oldHandle })
+	var pins, dx int
+	sender.pin = func(p pointerPosition) bool {
+		if p != (pointerPosition{0, 424}) {
+			t.Fatal("changed anchor", p)
+		}
+		pins++
+		return true
+	}
+	onPhysical = func(e Event) bool {
+		if sender.hold.Load() == nil {
+			sender.set(true)
+		} else {
+			dx += e.DX
+		}
+		return true
+	}
+	// GPMove is the second value of the native event enum.
+	if goGlideEvent(1, 0, 424, -6, 0, 0, 0) != 1 {
+		t.Fatal("entry reached Mac")
+	}
+	for i := 0; i < 2200; i++ {
+		if goGlideEvent(1, 0, 424, -1, 0, 0, 0) != 1 {
+			t.Fatal("clamped movement lost")
+		}
+	}
+	for i := 0; i < 2100; i++ {
+		if goGlideEvent(1, 1, 424, 1, 0, 0, 0) != 1 {
+			t.Fatal("reverse leaked")
+		}
+	}
+	if pins != 2101 || dx != -100 {
+		t.Fatal("duplicated or lost movement", pins, dx)
+	}
+	sender.set(false)
+	onPhysical = func(Event) bool { return false }
+	if goGlideEvent(1, 2, 424, 1, 0, 0, 0) != 0 {
+		t.Fatal("local input still blocked")
+	}
+}

@@ -93,3 +93,9 @@ The Mac saved Windows on the left through Swap sides. Keep this layout across re
 The owner requested both platforms, two Five Times Plus improvement rounds and publication of the update. Use Windows on the left for a new desk. Keep existing side choices. Separate Edge switching, Local only and Screen clicks. A paired connection grants no control on its own. The screen viewer requires a separate one-click approval on both computers.
 
 The owner requested a commit of the entire project on both local branches and both GitHub branches after the build. Keep generated installers on GitHub Releases. Keep device data and private keys off Git.
+
+## 2026-12-17 • Keep the Mac fixed until the Windows edge
+
+The owner observed both cursors moving on reversal. Edge switching must hold the Mac cursor while Windows owns the mouse. Only confirmed arrival at the Windows right edge returns normal control to the Mac in this layout. Use relative input throughout. Keep the active Mac app in front. Keep Local only, Screen clicks, Esc and local recovery independent. Never require a change to macOS security settings for this fix.
+
+The owner clarified that touching either edge should keep control on the current desktop. Push farther left at the Mac left edge for Windows. Push farther right at the Windows right edge to return. The initial tuning is six outward movement units within 180 ms. This is a software threshold, not a hardware force reading.

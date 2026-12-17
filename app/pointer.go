@@ -158,6 +158,12 @@ func (s *Session) peerPointer(m message) {
 }
 
 func (s *Session) physical(e platform.Event) bool {
+	if e.Kind == "hold-failed" {
+		if s.Desk.Origin() {
+			s.stop("Could not hold the pointer at this edge. Control is local. Check input access and allow control again.")
+		}
+		return true
+	}
 	if e.Kind == "key" && e.Key == 41 && e.Down && (s.sharing != 0 || s.watch != 0 || s.grant() != 0 || s.Desk.Mode != "local") {
 		s.stop("Stopped locally.")
 		s.send(message{T: "halt"})

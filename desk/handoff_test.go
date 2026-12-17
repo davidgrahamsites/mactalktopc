@@ -96,29 +96,29 @@ func TestPendingAggregatesOnce(t *testing.T) {
 	for range 100 {
 		a.Physical(Event{Kind: "move", DX: -8000, DY: 1000})
 	}
-	if a.trip.dx != -8192 || a.trip.dy != 8192 {
-		t.Fatal("unbounded pending movement")
+	if a.X+a.trip.dx != 0 || a.Y+a.trip.dy != 1599 {
+		t.Fatal("pending movement escaped the desktop")
 	}
 }
 
-func TestPendingActionsCancelWithoutReplay(t *testing.T) {
-	for _, action := range []Event{{Kind: "key", Key: 4, Down: true}, {Kind: "button", Button: 1, Down: true}, {Kind: "wheel", DY: -1}, {Kind: "move", DX: 1}} {
+func TestPendingActionsNeverReplay(t *testing.T) {
+	for _, action := range []Event{{Kind: "key", Key: 4, Down: true}, {Kind: "button", Button: 1, Down: true}, {Kind: "wheel", DY: -1}} {
 		a, b := leftPair()
 		b.take(t, a.sendOne(t, a.start(424, 0), "enter"))
 		accept := b.lastPacket(t, "accept")
-		a.Physical(Event{Kind: "move", DX: -400})
-		if used, stop := a.Physical(action); used || stop {
-			t.Fatal("canceling action did not stay local", action)
-		}
-		b.take(t, a.lastPacket(t, "cancel"))
-		a.take(t, accept)
+		expectHold(t, a, Event{Kind: "move", DX: -400})
+		expectHold(t, a, action)
 		if action.Down {
+			expectHold(t, a, action)
 			action.Down = false
-			a.expectLocal(t, action)
+			expectHold(t, a, action)
 		}
-		if len(a.sent) != 2 || len(b.applied) != 1 || a.Mode != "local" || b.Mode != "local" {
-			t.Fatal("pending input escaped after cancellation")
+		a.take(t, accept)
+		b.take(t, a.lastPacket(t, "input"))
+		if len(a.sent) != 2 || len(b.applied) != 2 || b.applied[1] != (Event{Kind: "move", X: 2157, Y: 800}) {
+			t.Fatal("an unconfirmed action reached the destination")
 		}
+		returnPair(t, a, b, Event{Kind: "move", DX: 402})
 	}
 }
 
@@ -128,7 +128,7 @@ func TestOldTripAndPacketsCannotMoveNewTrip(t *testing.T) {
 	old := a.sendOne(t, a.start(424, 0), "enter")
 	b.take(t, old)
 	oldCallback := gate.done
-	a.Physical(Event{Kind: "wheel", DY: 1})
+	a.cancel()
 	cancel := a.lastPacket(t, "cancel")
 	b.take(t, cancel)
 	b.take(t, a.sendOne(t, a.start(424, 0), "enter"))
@@ -295,17 +295,21 @@ func TestCanceledReturnDiscardsLateBoundaryAndInset(t *testing.T) {
 		if used, stop := a.Physical(Event{Kind: "move", DX: 5}); !used || stop {
 			t.Fatal("additional outward move escaped")
 		}
-		if used, stop := a.Physical(Event{Kind: "button", Button: 1, Down: true}); used || !stop {
-			t.Fatal("pending return click did not stay local")
+		expectHold(t, a, Event{Kind: "button", Button: 1, Down: true})
+		if used, stop := a.Physical(Event{Kind: "key", Key: 41, Down: true}); !used || !stop {
+			t.Fatal("Escape did not stop the pending return")
 		}
 		a.Stop()
-		b.take(t, a.lastPacket(t, "cancel"))
+		b.Stop()
 		before := len(a.sent) + len(b.sent)
 		gate.done(true)
 		if a.Mode != "local" || b.Mode != "local" || len(a.sent)+len(b.sent) != before {
 			t.Fatal("late completion after return cancellation")
 		}
-		a.expectLocal(t, Event{Kind: "button", Button: 1})
+		if used, stop := a.Physical(Event{Kind: "button", Button: 1}); !used || stop {
+			t.Fatal("unmatched release after return cancellation")
+		}
+		a.expectLocal(t, Event{Kind: "move", X: 25, Y: 360, DX: 12})
 	}
 }
 

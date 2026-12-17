@@ -11,6 +11,7 @@ GPInputAccess gpInputAccess(void);
 void gpRun(void);
 void gpRefreshForwarding(void);
 int gpPointerPosition(double *x, double *y);
+int gpPinSource(double x,double y);
 int gpInputNeutral(void);
 int gpReleased(int kind, int value);
 int gpReady(void);
@@ -50,6 +51,10 @@ func goGlideForwarding() C.int {
 		return 1
 	}
 	return 0
+}
+
+func pinSource(p pointerPosition) bool {
+	return C.gpPinSource(C.double(p.x), C.double(p.y)) != 0
 }
 
 func readPointer() (pointerPosition, bool) {
@@ -130,7 +135,14 @@ func goGlideEvent(kind, x, y, dx, dy, value, down C.int) C.int {
 	default:
 		e.Kind = "stop"
 	}
-	if onPhysical != nil && (onPhysical(e) || e.Kind == "move" && sender.hold.Load() != nil) {
+	if onPhysical == nil {
+		return 0
+	}
+	if e.Kind == "move" {
+		if sender.motion(e, onPhysical) {
+			return 1
+		}
+	} else if onPhysical(e) {
 		return 1
 	}
 	return 0

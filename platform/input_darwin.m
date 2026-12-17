@@ -57,6 +57,15 @@ void gpRefreshForwarding(void) {
     });
 }
 
+// The menu app stays in the background. Keep the source at the seam without
+// changing the foreground app, cursor association, system clip or mouse speed.
+// A warp does not create an input event. Never post a compensating mouse move.
+int gpPinSource(double x, double y) {
+    if (!running || protectedSession || sleeping || IsSecureEventInputEnabled() ||
+        !isfinite(x) || !isfinite(y)) return 0;
+    return CGWarpMouseCursorPosition(CGPointMake(x, y)) == kCGErrorSuccess;
+}
+
 int gpPointerPosition(double *x, double *y) {
     if (!running || protectedSession || sleeping || IsSecureEventInputEnabled()) return 0;
     CGEventRef sample = CGEventCreate(NULL);

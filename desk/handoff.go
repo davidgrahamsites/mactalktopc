@@ -44,6 +44,7 @@ func (c *Control) layout() uint64 {
 }
 
 func (c *Control) begin(id uint64, outbound bool) {
+	c.push = edgePush{}
 	c.Mode = "pending"
 	c.trip = &handoff{id: id, outbound: outbound, grant: c.Grant, remote: c.Remote,
 		here: slices.Clone(c.Here), there: slices.Clone(c.There), left: c.Left,

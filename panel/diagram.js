@@ -1,4 +1,4 @@
-import { edgeReady } from './pointer.js'
+import { edgeReady, edgeTrip } from './pointer.js'
 
 // Display IDs and task labels arrive from the peer. Only finite geometry enters SVG.
 function safeDisplay(d) {
@@ -109,11 +109,11 @@ export function diagram(s, connected) {
   const stage = document.getElementById('stage')
   stage.classList.toggle('paired', connected)
   stage.classList.toggle('linked', ready)
-  const away = ready && (s.Mode === 'sending' || s.Mode === 'returning')
+  const activeMac = ready ? edgeTrip(s).activeMac : s.Mac
   for (const id of ['mac','pc']) {
     const local = s.Mac === (id === 'mac')
     computer(id,local,local ? s.Displays : (connected ? s.Other : null),
-      local ? s.Label : (connected ? s.OtherLabel : ''),local !== away,connected,
+      local ? s.Label : (connected ? s.OtherLabel : ''),activeMac === (id === 'mac'),connected,
       ready ? ((id === 'mac') === s.Left ? 'right' : 'left') : '')
   }
 }
