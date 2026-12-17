@@ -18,6 +18,8 @@ Read the [Windows guide](WINDOWS-CODEX.md), [project decisions](DECISIONS.md), [
 
 Both apps now have Edge switching, Local only and Screen clicks. Read [release checks](evidence/pointer-release.md). See [the combined design](plans/pointer-handoff/final.md) and [the original failure](evidence/pointer-modes.md) for background.
 
+[Release 0.6.0](https://github.com/davidgrahamsites/mactalktopc/releases/tag/v0.6.0) is public. The release tag points to b9ab647. The Mac updated from 0.5.0 with Install & Restart. It reconnected to the existing Windows peer. The diagram kept Windows on the left. The Mac reported **Up to date** and **Update the Windows PC**. Input stayed off. The public updater verified both packages.
+
 On Windows use **Check for updates** then **Install & Restart**. Confirm both versions before enabling input. Keep Windows on the left. Select **Desk → Edge switching → Allow control** on both computers. Cross the Mac’s outer left edge and return through the Windows right edge with the same mouse. Watch the stationary screen. Press **Esc** if the wrong pointer moves. Repeat from Windows. Test a held button, a display change, Stop and one deliberate click in Screens. Record hardware results separately. Do not publish real addresses or input.
 
 ## 2026-12-16 · Automatic updates 0.5.0
