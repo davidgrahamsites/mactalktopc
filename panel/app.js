@@ -1,5 +1,6 @@
 import { connectionTools } from './updates.js'
-import { inputGuide, inputStep } from './input-guide.js'
+import { inputGuide } from './input-guide.js'
+import { canTarget, deskStep, pointerControls } from './pointer.js'
 import * as api from './api.js'
 import { diagram } from './diagram.js'
 import { viewer } from './viewer.js'
@@ -10,15 +11,15 @@ function text(id, value = '') {
   if ($(id).textContent !== value) $(id).textContent = value
 }
 let current, screen = 'desk', connected = false, closed = false
-let timer, revision = 0, dismiss, dirty = false, selected, hiddenText
+let timer, revision = 0, dismiss, dirty = false, selected, hiddenText, changingMode = false
 const home = s => s.Mac ? 'Mac' : 'Windows PC'
 const other = s => s.Mac ? 'Windows PC' : 'Mac'
 const pages = ['desk','screen','send','details']
 const tabs = [...document.querySelectorAll('[data-page]')]
 const display = viewer($('frame'), $('frameStatus'), error => {
-  api.action('stop').catch(() => {})
+  if (error.status !== 400) api.action('stop').catch(() => {})
   report(error)
-})
+}, $('target'), poll)
 
 function report(error) {
   clearTimeout(dismiss)
@@ -94,7 +95,6 @@ document.addEventListener('keydown', e => {
 
 function step(s) {
   const peer = other(s)
-  const side = s.Mac === s.Left ? 'right' : 'left'
   if (!connected) {
     if (s.Code) return s.Mine ?
       [`Confirm on the ${peer}`, 'Keep both panels open. The other computer must accept this code too.'] :
@@ -103,18 +103,7 @@ function step(s) {
       s.Mac ? 'Use the same private network. The PC will look for this Mac automatically.' :
       'Use the same private network. If the Mac stays out of reach, enter its address below.']
   }
-  if (!s.Ready) return inputStep(s)
-  if (!s.Armed) return ['Allow mouse and keyboard control',
-    'Click Allow control here.' + (s.OtherArmed ? ' The ' + peer + ' is ready.' : ' Click Allow control on the ' + peer + ' too.') +
-    ' This lets the other computer operate this desktop. Press Esc to stop.', 'Allow control','arm']
-  if (!s.OtherArmed) return [`Allow control on the ${peer}`,
-    'This computer is ready. Select Allow control in the other panel.']
-  if (s.Mode === 'sending') return [`Controlling the ${peer}`,
-    `Move back through its ${side === 'right' ? 'left' : 'right'} edge to return here.`]
-  if (s.Mode === 'receiving') return [`The ${peer} has control`, 'Press Esc locally to take back control.']
-  return [`Move through the ${side} edge`,
-    'Release every key and mouse button. Move through the middle of the ' + side + ' edge. Return through the ' +
-    (side === 'right' ? 'left' : 'right') + ' edge of the ' + peer + '.']
+  return deskStep(s, peer)
 }
 
 function paint(s) {
@@ -127,7 +116,7 @@ function paint(s) {
   if (!connected && selected) choose(null)
   text('link',connected ? `Linked to ${peer}` : s.Code ? 'Pairing' : 'Searching')
   $('link').classList.toggle('online',connected)
-  $('stop').disabled = !(s.Armed || s.Sharing || s.Viewing || s.Mode === 'receiving' || s.Mode === 'sending')
+  $('stop').disabled = !(s.Armed || s.OtherArmed || s.Sharing || s.Viewing || s.Recovery || (s.Mode && s.Mode !== 'local'))
   text('notice',s.Notice)
   show('notice',s.Notice)
   show('nav',connected)
@@ -138,10 +127,7 @@ function paint(s) {
     tab.toggleAttribute('data-live',tab.dataset.page === 'screen' && (s.Sharing || s.Viewing))
   }
   text('latency',s.Latency > 0 ? `${Math.round(s.Latency)} ms round trip` : '')
-  show('activity',s.Armed || s.Sharing)
-  text('usage',s.Mode === 'receiving' ? `Controlled by ${peer}` : s.Mode === 'sending' ?
-    `Controlling ${peer}` : s.Armed ? 'Control allowed here' : 'View only')
-  text('broadcast',s.Sharing ? `Sharing the ${local} screen` : '')
+  pointerControls(s, screen, connected, local, peer, changingMode)
   diagram(s,connected)
   show('flip',connected && s.Mac)
   const [title,guide,button,op] = step(s)
@@ -163,10 +149,11 @@ function paint(s) {
   clipboard(s)
   show('label',connected)
   if (!dirty && document.activeElement !== $('task')) $('task').value = s.Label || ''
+  text('shareTitle', 'This ' + local)
   text('share',s.Sharing ? 'Stop sharing' : 'Share screen')
   text('shareNote',s.Sharing ? `The ${peer} can see your primary screen.` :
-    `Share the primary screen of this ${local} with the ${peer}. Close private windows first.`)
-  display(screen === 'screen' && s.Viewing && connected, s.Armed && s.OtherArmed && s.Mode === 'local', peer)
+    `Share your primary screen with the ${peer}. Close private windows first.`)
+  display(screen === 'screen' && s.Viewing && connected, !changingMode && canTarget(s), peer, !s.Armed || !s.OtherArmed)
   text('sendTo',`Send to the ${peer}`)
   text('actionTarget',`Ask the ${peer} to open Glidepair or its inbox.`)
   show('back',!connected)
@@ -282,15 +269,38 @@ function received(s) {
   text('message',s.Text)
 }
 
-$('next').onclick = e => {
+$('next').onclick = $('screenNext').onclick = e => {
   const op = e.currentTarget.dataset.op
+  if (op === 'arm') {
+    const expected = e.currentTarget.id === 'screenNext' ? 'screens' : 'edge'
+    if (!changingMode && current?.PointerMode === expected) send(e.currentTarget,'arm',expected)
+    return
+  }
+  if (op === 'show-screen') return openPage('screen')
+  if (op === 'show-desk') return openPage('desk')
   if (op === 'accessibility' || op === 'monitoring') send(e.currentTarget,'input-help',op)
   else if (op) send(e.currentTarget,op)
 }
 $('revealApp').onclick = e => send(e.currentTarget,'input-help','reveal')
 $('askInput').onclick = e => send(e.currentTarget,'permission')
 $('pair').onclick = () => send($('pair'),'pair',$('code').textContent)
-for (const op of ['flip','stop','share']) $(op).onclick = () => send($(op),op)
+for (const button of document.querySelectorAll('[data-mode]')) {
+  button.onclick = () => {
+    const mode = button.dataset.mode
+    if (!current || changingMode || mode === current.PointerMode) return
+    changingMode = true
+    display(false, false, '')
+    pointerControls(current, screen, connected, home(current), other(current), true)
+    submit(null, async () => {
+      try { await api.action('mode', mode) }
+      finally { changingMode = false }
+    })
+  }
+}
+for (const op of ['flip','stop','share']) $(op).onclick = () => {
+  display(false, false, '')
+  send($(op),op)
+}
 $('ipv4').oninput = () => show('dialIssue',false)
 $('dial').onsubmit = e => {
   e.preventDefault()

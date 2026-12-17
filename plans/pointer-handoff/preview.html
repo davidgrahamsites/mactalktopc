@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Pointer handoff preview · Glidepair</title>
+<link rel="icon" href="../../panel/icon.png">
+<style>
+:root {
+  --ink:#102642; --muted:#50647c; --blue:#0f51de; --line:#d7e0ea; --soft:#eaf1fd;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  color:var(--ink); background:#f8fafd; font:15px/1.45 "Avenir Next","Segoe UI Variable","Segoe UI",sans-serif;
+}
+* { box-sizing:border-box }
+body,h1,h2,p { margin:0 }
+[hidden] { display:none!important }
+header { background:white; border-bottom:1px solid var(--line) }
+.wrap { width:min(100% - 52px,980px); margin:auto }
+.row,.brand,button,.name,.controls,nav,.mode,.heading,.toolbar { display:flex; align-items:center; gap:10px }
+.row,.heading,.controls,.toolbar { justify-content:space-between }
+header .row { min-height:74px }
+.brand { font-size:22px; font-weight:700; letter-spacing:-.05em }
+.tag { color:#244e90; font-size:12px; background:#e6efff; border-radius:6px; letter-spacing:0; padding:4px 8px; font-weight:650 }
+button,input { font:inherit; cursor:pointer; color:inherit }
+button {
+  justify-content:center; font-size:14px; background:white; border:1px solid #cbd7e6; border-radius:10px;
+  min-height:40px; font-weight:650; padding:8px 15px; line-height:1.3; box-shadow:0 1px 2px #0c264309;
+}
+button:hover:not(:disabled) { border-color:#95acd0; background:#eff5ff }
+button:focus-visible,input:focus-visible { outline:3px solid #3379ff; outline-offset:3px }
+button:disabled { opacity:.5; cursor:default }
+button.primary { border-color:#164aca; background:var(--blue); color:white; box-shadow:0 3px 8px #164aca1a }
+button.primary:hover:not(:disabled) { background:#083cba }
+#stop { color:#ae370c; border-color:#edc6b9; min-height:36px; font-size:13px; gap:8px; padding:6px 12px }
+#stop::before { content:""; width:9px; height:9px; border-radius:2px; background:currentColor }
+#stop:hover { background:#fff0e7 }
+kbd { font:12px var(--mono); border:1px solid #e2bdaf; border-radius:5px; padding:2px 4px }
+.toolbar { margin:22px 0 24px; gap:14px }
+nav { gap:5px }
+nav button { min-height:36px; padding:7px 18px; background:transparent; border-color:transparent; box-shadow:none; color:var(--muted) }
+nav button[aria-current="page"] { background:#dfeafd; color:#0d48c6 }
+p,.caption { color:var(--muted); font-size:14px }
+.caption { font-size:13px }
+h1 { font-size:clamp(24px,3.8vw,32px); font-weight:700; line-height:1.18; letter-spacing:-.045em }
+h2 { font-size:18px; letter-spacing:-.03em; line-height:1.25 }
+.heading { margin:0 0 20px; gap:18px }
+.mode { background:#e7eef8; border-radius:12px; padding:4px; gap:2px }
+.mode button { min-height:32px; box-shadow:none; color:var(--muted); border:0; background:none; white-space:nowrap; padding:7px 13px; font-size:13px; border-radius:9px }
+.mode button[aria-pressed="true"] { color:#1149bc; background:white; box-shadow:0 1px 4px #18365d22 }
+#board {
+  --gap:clamp(48px,8vw,110px); position:relative; display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:var(--gap);
+  border:1px solid #c6daef; border-radius:22px; padding:clamp(22px,3.6vw,36px) clamp(18px,5vw,74px) 24px;
+  background:radial-gradient(ellipse at 50% 110%,#ffffffbb,transparent 84%),
+             radial-gradient(#29609c21 0.85px,transparent 1px) 0 0/16px 16px, linear-gradient(112deg,#dfedff,#edf5ff 49%,#daeaff);
+}
+.device { text-align:center; min-width:0; position:relative }
+.monitor { position:relative; display:grid; place-items:center; aspect-ratio:16/10 }
+.bezel {
+  width:100%; position:relative; padding:clamp(4px,.6vw,7px); border-radius:clamp(9px,1.4vw,16px); background:#14243a;
+  box-shadow:inset 0 0 0 1px #7689a3,0 11px 16px -8px #21466b40,0 2px 3px #1328392e;
+}
+#mac .bezel { width:96.7% }
+.glass { position:relative; aspect-ratio:2560 / 1600; user-select:none }
+#mac .glass { aspect-ratio:1312 / 848 }
+.wall { display:block; width:100%; height:100%; overflow:hidden; border-radius:clamp(5px,.75vw,9px) }
+.foot {
+  display:block; width:40%; aspect-ratio:6; margin:0 auto 13px; position:relative; z-index:0;
+  background:linear-gradient(#5d7797,#b5c9df 75%,#819cb8 84%,#476487);
+  clip-path:polygon(35% 0,65% 0,69% 76%,95% 84%,97% 96%,3% 96%,5% 84%,31% 76%);
+}
+.name { justify-content:center; font-size:18px; font-weight:700; letter-spacing:-.04em; gap:8px }
+.device.active .name::before { content:""; width:8px; height:8px; border-radius:50%; background:#06968c; box-shadow:0 0 0 4px #c8efe9 }
+.spec { margin-top:3px; font-size:13px; color:#425d7e; font-variant-numeric:tabular-nums }
+.device.active .bezel { outline:3px solid #2162ed; outline-offset:4px }
+#bridge { position:absolute; top:38%; left:50%; transform:translate(-50%,-50%); color:var(--blue); width:calc(var(--gap) * .64) }
+#bridge svg { display:block; width:100% }
+#bridge[data-side="win"] .arrow { transform:rotate(180deg); transform-origin:center }
+#bridge .locked,#bridge.blocked .arrow { display:none }
+#bridge.blocked .locked { display:block; margin:auto; max-width:28px; color:#587393 }
+#pointer { position:absolute; z-index:2; width:clamp(18px,3.2vw,32px); aspect-ratio:26/34; pointer-events:none; transform:translate(-9%,-7%) }
+#pointer svg { display:block; filter:drop-shadow(1px 2px 2px #11224066); width:100% }
+#pointer.flip { transform:translate(-91%,-7%) scaleX(-1) }
+#pointer.low { transform:translate(-9%,-93%) scaleY(-1) }
+#pointer.low.flip { transform:translate(-91%,-93%) scale(-1) }
+#pointer::before { content:""; position:absolute; top:7%; left:9%; transform:translate(-50%,-50%); width:108%; aspect-ratio:1; border-radius:100%; background:#ffffff45; border:1px solid #ffffffbc }
+@media (prefers-reduced-motion:no-preference) {
+  #pointer.landed::before { animation:land .48s ease-out }
+  @keyframes land { 0% { width:65%; background:#fff8 } 80% { width:220%; background:transparent } }
+}
+.controls { margin:22px 0; gap:20px }
+.controls button { min-width:154px }
+#readout { text-align:center; flex:1 }
+#position { font:13px var(--mono); color:var(--muted); margin-top:6px }
+#readout h2 { color:var(--blue) }
+.panel { background:white; border:1px solid var(--line); border-radius:18px; padding:22px 25px; box-shadow:0 3px 10px #18386306 }
+#sliders { display:grid; grid-template-columns:1.6fr 1fr; gap:32px }
+label { display:flex; justify-content:space-between; align-items:center; gap:6px; font-weight:650; font-size:14px }
+output { font:13px var(--mono); color:#39516e }
+input[type=range] { accent-color:var(--blue); width:100%; display:block; margin:5px 0; height:26px; padding:0 }
+#track { position:relative }
+#track::before { position:absolute; content:""; width:1px; height:18px; background:#47637f; left:50%; top:4px; pointer-events:none }
+.ends { display:flex; justify-content:space-between; font-size:12px; font-weight:600; color:var(--muted) }
+#fine { border-top:1px solid var(--line); padding-top:16px; margin-top:18px; display:flex; align-items:center; gap:8px }
+#fine p { margin-right:auto }
+#fine button { min-height:34px; white-space:nowrap; padding:6px 11px; font-size:13px }
+#help { margin:14px 0 32px; text-align:center; color:#405a79 }
+#board.view { grid-template-columns:1fr; padding:26px 12px 22px }
+.view #win { width:min(92%,530px); margin:auto }
+#target { position:absolute; inset:0; width:100%; height:100%; min-height:0; border:none; box-shadow:none; padding:0; background:transparent; cursor:crosshair }
+#target:hover:not(:disabled) { background:#0a2f7620 }
+#target:disabled { cursor:default }
+#screenTools { margin:20px 0 36px; gap:18px }
+#screenTools p { margin-top:5px }
+#targetOnce { white-space:nowrap }
+#reset { margin-left:auto; padding:5px 9px; font-size:13px; min-height:32px; color:var(--muted); background:transparent; border-color:transparent; box-shadow:none }
+@media(min-width:721px) and (max-height:900px) {
+  header .row { min-height:62px }
+  .toolbar { margin:14px 0 16px }
+  .heading { margin-bottom:14px }
+  #board { padding:24px 8% 18px }
+  .controls { margin:16px 0 }
+  .panel { padding:16px 20px }
+  #fine { margin-top:12px; padding-top:12px }
+}
+@media(max-width:720px) {
+  .wrap { width:calc(100% - 32px) }
+  header .row { min-height:62px }
+  .toolbar { margin:16px 0; flex-wrap:wrap; gap:6px }
+  .caption { order:1; width:100% }
+  .heading { flex-wrap:wrap; gap:12px; margin-bottom:15px }
+  #board { --gap:48px; padding:22px 15px 16px; border-radius:16px }
+  .name { font-size:15px }
+  .spec { font-size:12px }
+  .controls { display:grid; grid-template-columns:1fr 1fr; gap:14px 10px; margin:18px 0 }
+  #readout { grid-row:1; grid-column:1/-1 }
+  .controls button { min-width:0; width:100%; font-size:13px; padding:8px 6px }
+  .panel { padding:17px }
+  #sliders { grid-template-columns:1fr; gap:17px }
+  #fine { flex-wrap:wrap; gap:10px }
+  #fine p { width:100% }
+  #screenTools { flex-direction:column; align-items:flex-start }
+  #screenTools button { width:100% }
+}
+@media(max-width:490px) {
+  .brand { gap:5px; font-size:17px }
+  .tag { font-size:11px; padding:3px 6px }
+  .brand img { width:30px; height:30px }
+  #stop { font-size:12px; padding:5px 8px; gap:5px }
+  #board { --gap:32px; padding-inline:10px }
+  #bridge { top:31%; width:20px }
+  .device.active .bezel { outline-width:2px; outline-offset:2px }
+  .name { font-size:14px; gap:5px }
+  .device.active .name::before { width:6px; height:6px; box-shadow:0 0 0 2px #c8efe9 }
+  .spec span { display:block }
+  .spec i { display:none }
+  .mode { width:100% }
+  .mode button { flex:1 }
+  button { min-height:39px }
+  .caption { font-size:12px; width:100%; margin-top:3px }
+  #position { font-size:12px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <div class="brand"><img src="../../panel/icon.png" alt="" width="36" height="36">Glidepair <span class="tag">Preview</span></div>
+    <button id="stop" title="Stop switching and return to the Mac">Stop <kbd>Esc</kbd></button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="toolbar">
+    <nav aria-label="Preview">
+      <button id="deskTab" aria-current="page">Desk</button>
+      <button id="screensTab">Screens</button>
+    </nav>
+    <span class="caption">Simulation only. Your computers stay unchanged.</span>
+    <button id="reset">Reset</button>
+  </div>
+  <div class="heading">
+    <h1 id="title">Move between computers</h1>
+    <div id="modes" class="mode" role="group" aria-label="Pointer mode">
+      <button id="edge" aria-pressed="true">Edge switching</button>
+      <button id="local" aria-pressed="false">Local only</button>
+    </div>
+    <span id="viewLabel" hidden class="tag">View only</span>
+  </div>
+  <section id="board" aria-label="Sample displays">
+    <div id="win" class="device">
+      <div class="monitor">
+        <div class="bezel"><div class="glass" id="pcGlass">
+          <svg class="wall" aria-hidden="true" viewBox="0 0 400 250" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="orange" x1="0" y1="0" x2=".9" y2=".9">
+                <stop stop-color="#fff2cb"/><stop offset=".45" stop-color="#ffb667"/><stop offset="1" stop-color="#f8581c"/>
+              </linearGradient>
+              <linearGradient id="sun" x1=".1" y1=".1" x2=".85" y2=".75">
+                <stop stop-color="#fff5c4"/><stop offset=".42" stop-color="#ffb456"/><stop offset=".8" stop-color="#f46521"/><stop offset="1" stop-color="#d83421"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="250" fill="url(#orange)"/>
+            <path d="M0 140C108 284 180-69 400 46V250H0Z" fill="url(#sun)"/>
+            <path d="M0 166C112 317 200-51 400 76V250H0Z" fill="url(#sun)"/>
+            <path d="M0 193C144 332 250-5 400 124V250H0Z" fill="url(#sun)"/>
+            <path d="M120 250C220 249 300 95 400 167V250Z" fill="url(#orange)"/>
+            <rect y="233" width="400" height="17" fill="#fff8ee" opacity=".83"/>
+            <g transform="translate(170 237)">
+              <path d="M0 0h4v4H0zM5 0h4v4H5zM0 5h4v4H0zM5 5h4v4H5z" fill="#1863d0"/>
+              <circle cx="20" cy="4" r="3.2" fill="none" stroke="#354864" stroke-width="1.4"/>
+              <path d="M22 6l3 3" stroke="#354864" stroke-width="1.4"/>
+              <rect x="32" width="10" y="1" height="8" rx="1.5" fill="#efaa13"/>
+              <circle cx="53" cy="4" r="5" fill="#118dcb"/>
+            </g>
+          </svg>
+          <button id="target" aria-label="Send one simulated click here" disabled hidden></button>
+        </div></div>
+      </div>
+      <div class="foot"></div><div class="name">Windows 11</div>
+      <div class="spec">2560 × 1600 <i>·</i> <span>150%</span></div>
+    </div>
+    <div id="bridge" aria-hidden="true">
+      <svg class="arrow" viewBox="0 0 62 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M58 15H5M18 3 5 15l13 12"/>
+      </svg>
+      <svg class="locked" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>
+      </svg>
+    </div>
+    <div id="mac" class="device">
+      <div class="monitor">
+        <div class="bezel"><div class="glass" id="macGlass">
+          <svg class="wall" aria-hidden="true" viewBox="0 0 400 258" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sky" x1=".2" y1=".05" x2=".75" y2=".95">
+                <stop stop-color="#80eaff"/><stop offset=".5" stop-color="#157cff"/><stop offset="1" stop-color="#072ea5"/>
+              </linearGradient>
+              <linearGradient id="wave" x1=".2" y1="0" x2=".7" y2=".95">
+                <stop stop-color="#effdff"/><stop offset=".35" stop-color="#6aebff"/><stop offset=".75" stop-color="#1473ff"/><stop offset="1" stop-color="#15209a"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="258" fill="url(#sky)"/>
+            <path d="M0 195C170 201 165-46 300 10S368 143 400 131V258H0Z" fill="url(#wave)"/>
+            <path d="M0 242C178 224 178-14 310 42S347 190 400 164V258H0Z" fill="url(#wave)"/>
+            <path d="M75 258C220 194 220 44 318 98S360 199 400 191V258H75Z" fill="url(#wave)"/>
+            <path d="M162 258C245 221 261 105 331 150S361 214 400 209V258Z" fill="url(#sky)"/>
+            <path d="M0 0h400v12H0z" fill="#e6f8ff" opacity=".55"/>
+            <path d="M9 6h24m4 0h13m4 0h13m278 0h10m4 0h9m5 0h16" stroke="#215b9b" stroke-width="3" opacity=".6"/>
+            <rect x="131" y="230" width="138" height="23" rx="7" fill="#e7f4ff" opacity=".63"/>
+            <g transform="translate(137 235)">
+              <rect width="13" height="13" rx="3" fill="#168aff"/><rect x="16" width="13" height="13" rx="3" fill="#fc8f46"/>
+              <rect x="32" width="13" height="13" rx="3" fill="#fff"/><rect x="48" width="13" height="13" rx="3" fill="#21a59b"/>
+              <rect x="64" width="13" height="13" rx="3" fill="#3f69dd"/><rect x="80" width="13" height="13" rx="3" fill="#f9ca49"/>
+              <rect x="96" width="13" height="13" rx="3" fill="#fff"/><rect x="112" width="13" height="13" rx="3" fill="#fa7359"/>
+            </g>
+          </svg>
+          <div id="pointer" aria-hidden="true">
+            <svg viewBox="0 0 26 34"><path d="M2 2 5 28l6-8 7 12 5-3-7-12 9-1Z" fill="white" stroke="#102642" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </div>
+        </div></div>
+      </div>
+      <div class="foot"></div><div class="name">Mac M1</div>
+      <div class="spec">1312 × 848 <i>·</i> <span>200%</span></div>
+    </div>
+  </section>
+  <div id="desk">
+    <div class="controls">
+      <button id="left" class="primary">← To Windows</button>
+      <div id="readout" role="status"><h2 id="owner">Pointer on Mac</h2><p id="position"></p></div>
+      <button id="right" disabled>To Mac →</button>
+    </div>
+    <div class="panel">
+      <div id="sliders">
+        <div>
+          <label for="travel">Move the pointer <output id="direction" for="travel"></output></label>
+          <div id="track"><input id="travel" type="range" min="0" max="20000" value="15000" step="1" aria-describedby="help"></div>
+          <div class="ends"><span>Windows</span><span>Mac</span></div>
+        </div>
+        <div>
+          <label for="height">Pointer height <output id="percent" for="height">50%</output></label>
+          <input id="height" type="range" min="0" max="100" value="50" step="1">
+          <div class="ends"><span>Top</span><span>Bottom</span></div>
+        </div>
+      </div>
+      <div id="fine">
+        <p id="hint"></p>
+        <button id="stepLeft" aria-label="Move one unit left">← 1</button>
+        <button id="stepRight" aria-label="Move one unit right">1 →</button>
+      </div>
+    </div>
+    <p id="help">Use the slider or the blue button. Press Esc to stop and return to the Mac.</p>
+  </div>
+  <div class="row panel" id="screenTools" hidden>
+    <div><h2 id="targetTitle">View only</h2><p id="targetInfo" role="status"></p></div>
+    <button class="primary" id="targetOnce">Target one click</button>
+  </div>
+</main>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const maxX = {win:2559, mac:1311}
+const maxY = {win:1599, mac:847}
+const names = {win:'Windows', mac:'Mac'}
+const cursor = $('pointer')
+let side = 'mac', x = 656, height = 50, local = false, screens = false
+let frame = 0, armed = false, press = null, clicks = 0, targetX = 1280, targetY = 800
+
+function place(host, horizontal, vertical, arrived=false) {
+  if (cursor.parentNode !== host) host.append(cursor)
+  cursor.style.left = horizontal*100 + '%'
+  cursor.style.top = vertical*100 + '%'
+  cursor.classList.toggle('flip',horizontal>.88)
+  cursor.classList.toggle('low',vertical>.80)
+  cursor.classList.toggle('landed',arrived)
+}
+function stopMove() {
+  cancelAnimationFrame(frame)
+  frame = 0
+}
+function render(note='', landed=false) {
+  const mac = side === 'mac'
+  $('win').classList.toggle('active',!screens && !mac)
+  $('mac').classList.toggle('active',!screens && mac)
+  $('bridge').dataset.side = side
+  $('bridge').classList.toggle('blocked',local)
+  $('edge').setAttribute('aria-pressed',String(!local))
+  $('local').setAttribute('aria-pressed',String(local))
+  $('left').textContent = local ? '← Try left edge' : '← To Windows'
+  $('left').disabled = !mac
+  $('right').disabled = mac
+  $('left').classList.toggle('primary',mac)
+  $('right').classList.toggle('primary',!mac)
+  $('owner').textContent = local ? 'Local only · Mac' : 'Pointer on ' + names[side]
+  const y = Math.round(maxY[side]*height/100)
+  $('position').textContent = 'x ' + x + '  ·  y ' + y
+  $('direction').textContent = local ? 'Mac only' : mac ? '← Left edge' : 'Right edge →'
+  $('hint').textContent = note || (local ? 'The left edge stops the pointer. Choose Edge switching to cross.' :
+    mac ? 'Move through the left edge of the Mac to reach Windows.' :
+    x===2557 ? 'Try 1 → twice. The first step stays on Windows.' :
+    x===2558 ? 'One more step to the right reaches the Mac.' :
+    'Move through the right edge of Windows to return to the Mac.')
+  $('height').value = height
+  $('percent').textContent = height+'%'
+  $('height').setAttribute('aria-valuetext',height+'% from top')
+  const fraction = x/maxX[side]
+  $('travel').value = (mac ? 10000 : 0) + Math.round(fraction*10000)
+  $('travel').setAttribute('aria-valuetext',names[side]+', x '+x+', y '+y)
+  if (!screens) place($(mac ? 'macGlass' : 'pcGlass'), fraction, y/maxY[side], landed)
+}
+
+function selectMode(only, message='') {
+  stopMove()
+  local = only
+  if (side !== 'mac' || message) x = 656
+  side = 'mac'
+  render(message)
+}
+
+function move(to) {
+  stopMove()
+  const mac = side === 'mac'
+  if ((mac && to<=0) || (!mac && to>=maxX.win)) {
+    if (local) {
+      x = 0
+      render('Stopped at the left edge. Local only keeps the pointer on the Mac.')
+      return
+    }
+    side = mac ? 'win' : 'mac'
+    x = mac ? maxX.win-2 : 2
+    render('',true)
+    return
+  }
+  x = Math.min(maxX[side], Math.max(0,to))
+  render()
+}
+
+// Animate inside the source display. Move the one pointer element to its
+// new parent at the boundary. The destination starts two units inside.
+function cross() {
+  stopMove()
+  const edge = side === 'mac' ? 0 : maxX.win
+  const from = x
+  if (Math.abs(from-edge)<5 || matchMedia('(prefers-reduced-motion: reduce)').matches) return move(edge)
+  const start = performance.now()
+  function slide(now) {
+    const t = Math.min(1, (now-start)/370)
+    if (t>=1) return move(edge)
+    x = Math.round(from+(edge-from)*t*t)
+    render()
+    frame = requestAnimationFrame(slide)
+  }
+  frame = requestAnimationFrame(slide)
+}
+
+$('left').onclick = $('right').onclick = cross
+$('stepLeft').onclick = () => move(x-1)
+$('stepRight').onclick = () => move(x+1)
+$('travel').oninput = e => {
+  const offset = Number(e.target.value) - (side==='mac' ? 10000 : 0)
+  move(Math.round(maxX[side]*offset/10000))
+}
+$('travel').onkeydown = e => {
+  if (e.key!=='ArrowLeft' && e.key!=='ArrowRight') return
+  e.preventDefault()
+  move(x + (e.key==='ArrowLeft' ? -1 : 1))
+}
+$('height').oninput = e => { height=Number(e.target.value); render() }
+$('edge').onclick = () => { if(local) selectMode(false) }
+$('local').onclick = () => selectMode(true)
+
+function targetMode(on, note='') {
+  armed = on
+  press = null
+  $('target').disabled = !on
+  $('targetOnce').disabled = local
+  $('targetOnce').textContent = on ? 'Cancel targeting' : 'Target one click'
+  $('viewLabel').textContent = on ? 'One click armed' : 'View only'
+  $('targetTitle').textContent = on ? 'Click once on the sample screen' : 'View only'
+  $('targetInfo').textContent = note || (local ? 'Local only is on. Select Edge switching in Desk to try a click.' :
+    on ? 'Hover and drag do nothing. Press Esc to stop.' : 'Hover leaves the Windows pointer still. Choose Target one click to try a single click.')
+}
+function openTab(view) {
+  stopMove()
+  screens = view
+  $('board').classList.toggle('view',view)
+  for(const id of ['mac','bridge','desk','modes']) $(id).hidden = view
+  for(const id of ['target','screenTools','viewLabel']) $(id).hidden = !view
+  $('title').textContent = view ? 'Windows screen' : 'Move between computers'
+  $(view ? 'deskTab':'screensTab').removeAttribute('aria-current')
+  $(view ? 'screensTab':'deskTab').setAttribute('aria-current','page')
+  if (view && side==='win') { targetX=x; targetY=Math.round(maxY.win*height/100); side='mac'; x=656 }
+  targetMode(false)
+  render()
+  if (view) place($('pcGlass'),targetX/maxX.win,targetY/maxY.win)
+}
+$('deskTab').onclick = () => openTab(false)
+$('screensTab').onclick = () => openTab(true)
+$('targetOnce').onclick = () => {
+  if (!screens || local) return
+  targetMode(!armed)
+  if (armed) $('target').focus({preventScroll:true})
+}
+$('target').onpointerdown = e => {
+  if (armed && e.isPrimary && e.button===0) press = {x:e.clientX,y:e.clientY}
+}
+$('target').onpointermove = e => {
+  if (press && Math.hypot(e.clientX-press.x,e.clientY-press.y)>5) press=null
+}
+$('target').onpointercancel = () => { press=null }
+$('target').onclick = e => {
+  if (!screens || !armed || local) return
+  const r = $('target').getBoundingClientRect()
+  if (e.detail && (!press || Math.hypot(e.clientX-press.x,e.clientY-press.y)>5)) {
+    targetMode(false,'Drag ignored. Choose Target one click to try again.')
+    return
+  }
+  const clamp = n => Math.max(0,Math.min(1,n))
+  targetX = Math.round(maxX.win*(e.detail ? clamp((e.clientX-r.left)/r.width) : .5))
+  targetY = Math.round(maxY.win*(e.detail ? clamp((e.clientY-r.top)/r.height) : .5))
+  clicks++
+  place($('pcGlass'),targetX/maxX.win,targetY/maxY.win,true)
+  targetMode(false,'Simulated click '+clicks+' at ('+targetX+', '+targetY+'). Targeting is off.')
+  $('targetOnce').focus({preventScroll:true})
+}
+function stop() {
+  openTab(false)
+  selectMode(true,'Stopped. Choose Edge switching to try another crossing.')
+}
+$('stop').onclick = stop
+document.addEventListener('keydown',e => { if(e.key==='Escape') stop() })
+$('reset').onclick = () => {
+  x=656; height=50; side='mac'; local=false; clicks=0; targetX=1280; targetY=800
+  openTab(false)
+}
+openTab(false)
+</script>
+</body>
+</html>

@@ -81,3 +81,15 @@ The owner confirmed pairing and a blocked input setup. Both macOS switches appea
 - Show **Check for updates** on both computers. Automatically install a verified update on Quit. Offer **Install & Restart** for immediate installation.
 - Keep the current Mac IPv4 address visible before and after pairing. Include it in the Mac menu. Keep it separate from the temporary Windows download link.
 - Check GitHub at launch and every six hours. Provide a per-computer switch. Use a dedicated Ed25519 release key. Keep control, clipboard data and Messages on the LAN.
+
+## 2026-12-17 • One mouse across two computers
+
+Move the Mac mouse through the left edge to use Windows. Return at the Windows right edge with the same mouse. The same motion must never move both cursors. The owner asked for a plan that considers separate modes. Mode names, other options and timing targets remain proposals.
+
+The Mac saved Windows on the left through Swap sides. Keep this layout across restarts. Changing it resets the control grants. No automatic control grant is authorized by the mode choice.
+
+## 2026-12-17 • Build and release the three modes
+
+The owner requested both platforms, two Five Times Plus improvement rounds and publication of the update. Use Windows on the left for a new desk. Keep existing side choices. Separate Edge switching, Local only and Screen clicks. A paired connection grants no control on its own. The screen viewer requires a separate one-click approval on both computers.
+
+The owner requested a commit of the entire project on both local branches and both GitHub branches after the build. Keep generated installers on GitHub Releases. Keep device data and private keys off Git.

@@ -1,0 +1,53 @@
+#pointerModes, .modePicker, #modeOptions, #clickGuide, #frameBar {
+  display: flex; align-items: center; gap: 12px;
+}
+#pointerModes, #clickGuide, #frameBar { justify-content: space-between; flex-wrap: wrap }
+#pointerModes { padding: 0 0 16px }
+#modeOptions { background: #e5edf8; border-radius: 12px; padding: 4px; gap: 2px }
+#modeOptions button {
+  border: 0; background: none; min-height: 33px; font-size: 13px; color: #3a5474;
+  border-radius: 9px; box-shadow: none; padding: 7px 13px;
+}
+#modeOptions button[aria-pressed="true"] { color: #1149bc; background: white; box-shadow: 0 1px 4px #18365d22 }
+#modeOptions button:hover:enabled { color: #0b3dab; background: #f8faff }
+#modePeer { color: var(--muted); font-size: 13px; font-weight: 500 }
+#modePeer strong { color: #284d79 }
+#modePeer.ready strong { color: #006258 }
+#activity { flex-flow: row wrap; align-items: center; gap: 6px 20px }
+#activity.recovery { background: #ffe9e1; color: #943716 }
+#activity.ready { background: #dff5ef; color: #005c53 }
+.edgeHint { font-weight: 650; font-size: 13px; color: #104dad; margin: 6px auto 0 }
+.computer.destination h2::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: #06968c; box-shadow: 0 0 0 3px #c8efe9;
+}
+.paired:not(.linked) #bridge .beacons { display: none }
+#clickGuide, #frameBar { padding: 10px 12px; text-align: left }
+#clickGuide { border-bottom: 1px solid var(--line); padding-bottom: 16px }
+#clickGuide > div, #frameStatus { flex: 1 1 275px }
+#clickGuide p { font-size: 14px; max-width: 66ch }
+#frameStatus { font-size: 14px; padding: 0 }
+#frameBar:has(#target:not([hidden])) { min-height: 64px }
+#viewer.targeting { border-color: #80aaff; box-shadow: 0 0 0 3px #0f51de17 }
+#viewer.targeting #frameStatus { color: #164db8; font-weight: 650 }
+#viewer.targeting #target { background: white; color: var(--blue); box-shadow: none }
+#frame { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+@media(max-width:840px) {
+  #pointerModes { gap: 10px }
+  .modePicker { gap: 8px }
+  #modeOptions button { padding-inline: 10px }
+}
+@media(max-width:640px) {
+  #modeOptions, .modePicker { width: 100% }
+  .modePicker { flex-direction: column; align-items: flex-start }
+  #modeOptions button { flex: 1; padding-inline: 5px; font-size: 12px; white-space: normal }
+  #modePeer, .edgeHint { font-size: 12px }
+  #clickGuide, #frameBar { padding: 12px 4px }
+  #clickGuide button, #target { width: 100% }
+  .computer.destination h2::before { display: none }
+  #screen h1 { font-size: 21px }
+}
+
+@media(max-width:490px) {
+  .bar #link { flex: 1 1 50%; white-space: nowrap }
+  .computer h2 { min-height: 41px }
+}

@@ -29,7 +29,6 @@ type winMessage struct {
 
 const (
 	reinstallMessage = 0x8001
-	anchorMessage    = 0x8002
 	desktopSwitch    = 0x0020
 )
 
@@ -52,17 +51,17 @@ func Request() {
 	}
 }
 
-// Only the message-loop thread accesses this state. It stores the wheel
-// remainder and the cursor anchor flag, never the user's keystrokes.
+// Only the message-loop thread owns the wheel remainder. Never carry a
+// partial wheel step across a handoff.
 type physicalInput struct {
-	handle              func(Event) bool
-	held, anchorPending bool
-	wheel               int
+	handle     func(Event) bool
+	wheelOwner *pointerHold
+	wheel      int
 }
 
 func (p *physicalInput) stop() {
-	p.held = false
-	p.anchorPending = false
+	SetForwarding(false)
+	p.wheelOwner = nil
 	p.wheel = 0
 	p.handle(Event{Kind: "stop"})
 }
@@ -93,38 +92,30 @@ func (p *physicalInput) routeMouse(msg uintptr, d *hookMouse) bool {
 	e := Event{X: int(d.Where.X), Y: int(d.Where.Y)}
 	switch msg {
 	case 0x200: // WM_MOUSEMOVE. The hook runs before the desktop cursor moves.
-		e.Kind = "move"
 		var old winPoint
-		if ok, _, _ := getCursor.Call(uintptr(unsafe.Pointer(&old))); ok == 0 {
+		if ok, _, _ := getPhysical.Call(uintptr(unsafe.Pointer(&old))); ok == 0 {
 			p.stop()
 			return false
 		}
-		e.DX = e.X - int(old.X)
-		e.DY = e.Y - int(old.Y)
-		block := p.handle(e)
-		if block && !p.held && !p.anchorPending {
-			// Park the source cursor away from the boundary. Queue this
-			// outside the callback to avoid recursive SendInput calls.
-			ok, _, _ := postThread.Call(uintptr(hookThread.Load()), anchorMessage, 0, 0)
-			if ok == 0 {
-				p.stop()
-				return false
-			}
-			p.anchorPending = true
-		}
-		p.held = block
-		return block
+		e = windowsMove(e.X, e.Y, int(old.X), int(old.Y))
+		// Consume the first outward step before it lands. This leaves the
+		// source inside the edge and preserves the next signed delta.
+		return p.handle(e) || sender.hold.Load() != nil
 	case 0x201, 0x202, 0x204, 0x205, 0x207, 0x208:
 		e.Kind = "button"
 		e.Button = int((msg-0x201)/3) + 1
 		e.Down = (msg-0x201)%3 == 0
 	case 0x20a:
+		owner := sender.hold.Load()
+		if owner != p.wheelOwner {
+			p.wheelOwner, p.wheel = owner, 0
+		}
 		p.wheel += int(int16(d.Data >> 16))
 		e.Kind = "wheel"
 		e.DY = p.wheel / 120
 		p.wheel %= 120
 		if e.DY == 0 {
-			return p.held
+			return owner != nil
 		}
 	default:
 		return false
@@ -135,6 +126,7 @@ func (p *physicalInput) routeMouse(msg uintptr, d *hookMouse) bool {
 func Run(handler func(Event) bool) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
+	defer watchSource(handler)()
 	var msg winMessage
 	winUser.NewProc("PeekMessageW").Call(uintptr(unsafe.Pointer(&msg)), 0, 0, 0, 0)
 	thread, _, _ := winKernel.NewProc("GetCurrentThreadId").Call()
@@ -192,15 +184,6 @@ func Run(handler func(Event) bool) {
 			p.stop()
 			cleanup()
 			start()
-		case anchorMessage:
-			p.anchorPending = false
-			if p.held {
-				// The primary monitor always starts at (0, 0).
-				err := Inject(Event{Kind: "move", X: metric(0) / 2, Y: metric(1) / 2})
-				if err != nil {
-					p.stop()
-				}
-			}
 		default:
 			dispatch.Call(uintptr(unsafe.Pointer(&msg)))
 		}

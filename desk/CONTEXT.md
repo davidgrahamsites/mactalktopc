@@ -1,14 +1,17 @@
 # Desk control
 
 ## Inputs
-../platform/types.go
+Use ../platform/types.go for physical input and signed display bounds. Use ../app/pointer.go for the paired session, both grants, mode checks, the timeout clock and native callbacks. Follow ../plans/pointer-handoff/final.md for the handoff rules.
 
 ## Process
-1. Select outer edges and map coordinates.
-2. Route a single input owner and release held state.
+1. Select the outermost display on each side. Resolve ties by primary status and stable ID. Map height using both endpoints. Land two native units inside the edge.
+2. Track physical presses even while disarmed. Require a fresh outward move with no held input. Start one pending request. Bind each packet to the session grants, layout, origin, increasing handoff ID and sequence.
+3. Verify the destination landing before acknowledging. Keep only bounded motion pending. Cancel on conflicting input. On acceptance, route one stream until the same mouse reaches the return boundary.
+4. Verify the destination boundary after previous releases. Reset its injection queue. Verify the source inset before returning both ends to local input. The app stops on a failed operation or a 250 ms transition timeout.
+5. Run native work on the serial injector. Reject canceled work. Release held keys and buttons on reset. Report any unresolved releases to the app. Reject legacy viewer points. Target maps a single normalized location for the separate Screens approval flow.
 
 ## Outputs
-Desk state and input messages
+Control emits ordered packets and sends only approved actions to the injector. The session serializes physical input, packet handling and verification callbacks. Home restores the local owner. Stop clears the local grant. Recovery and further consent belong to the app.
 
 ## Human check
-Move across a local monitor seam. Check it stays local.
+Use one mouse. Move across a local HDMI seam. Check it stays local. With Windows on the left, cross the outer Mac left edge. Check that only the Windows pointer moves. Return through the Windows right edge. Check that only the Mac pointer moves. Repeat with the other mouse. Interrupt a crossing with Esc. Check that no old motion or held button remains.

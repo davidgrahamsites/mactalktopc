@@ -39,6 +39,8 @@ func Open(dir string) (*Store, error) {
 	d := &Store{path: filepath.Join(dir, "identity.json")}
 	b, err := os.ReadFile(d.path)
 	if errors.Is(err, os.ErrNotExist) {
+		// A new desk has Windows on the left. Never overwrite a saved arrangement.
+		d.s.Flip = true
 		d.s.Seed = make([]byte, 32)
 		rand.Read(d.s.Seed)
 		err = d.save(d.s)

@@ -1,0 +1,41 @@
+# One mouse between Windows and Mac
+
+**Plan for the next build.** [Try the offline preview](preview.html). Select **To Windows** and then take two single steps to the right. The first step stays on Windows. The next returns to the Mac. Try **Local only** and **Esc**. The sample does not connect to the installed app.
+
+## Use the installed build today
+
+Windows is saved on the left. In Glidepair 0.5.0, open Desk on both computers. Select **Allow control** on each if prompted. Release all buttons and keys. Keep the same mouse in hand. Move through the middle of the Mac’s left edge. Move left into Windows, then back through its right edge. Press Esc if both pointers move. Avoid the interactive Screens preview for this test. Use Swap sides only if the physical placement changes.
+
+## Proposed controls
+
+| Choice | Effect | Limit |
+|---|---|---|
+| Edge switching | Use one mouse across the two real displays. Scroll, buttons and keyboard follow the current destination. | Require both local approvals. Keep the other pointer stationary. |
+| Local only | Keep the mouse and keyboard on their own computer. | Block incoming and outgoing remote input. Keep Messages and approved clipboard settings. |
+| Screens | View a separately shared display. Keep hover passive. | A deliberate one-shot click needs separate consent. Never mix viewer commands with an edge handoff. |
+
+Keep the saved desk arrangement independent of permission. Prefer Edge switching after approval. Start disarmed and show the missing step. Never broadcast input. An idle pointer may stay visible. Hiding does not establish that the pointer stayed still.
+
+## Build and acceptance sequence
+
+Allow 4½–5½ engineering days if the test hardware and fixtures are ready. Revise the estimate after the native test. Each gate must pass before enabling the next feature.
+
+1. **Prove native control first · platform, ½ day.** Keep the approved hooks fast. Run network and position checks outside them. Require working permissions, unlocked desktops and verified coordinate units. Measure real cursor positions and test-window effects independently. Remove the Windows center jump. Cancel all queued parking work on exit. Test Mac suppression before considering a fixed position. A hidden or corrected jump fails. Block the affected direction if its adapter cannot hold the cursor still.
+2. **Select the edge · desk/map.go, ½ day.** Keep Windows left and Mac right for this pair. Use the existing side preference. Show the actual selected display and edge. Choose the leftmost Mac and rightmost Windows display. Break ties by primary then stable display ID. Use signed native bounds. Never cross local seams, gaps or a nonselected edge. Map the fraction of the selected edge height using height minus one. Round once. Land two native units inside. Remove the first-reversal shortcut and change its test. From Mac (0, 424), land at Windows (2557, 800). A rightward unit reaches 2558 and stays. Reaching the actual last column 2559 returns to Mac (2, 424). A fast overshoot must reach the boundary once.
+3. **Route each action once · desk, app and platform, 1–2 days.** Use the existing paired link and a single cancellation and cleanup path. Require a capability match and both current grants. Refuse legacy control while keeping compatible non-input services. Track physically held keys and mouse buttons even before arming. A held input blocks crossing. Continue a drag on its current computer until release. Then require a fresh outward move. See the transition rules below.
+4. **Separate Desk from Screens · panel and app, ½ day.** Reuse Swap sides and Allow control. Show the active destination and a short instruction on each computer. Persist only side placement and display preference. Mode or layout changes stop routing and invalidate both grants. Default Screens to view only. Check mode at the viewer, /point and receiver. Block hover, raw point commands and drag. Treat a click as a single authenticated, single-use target action with a verified frame, share and grant. The receiver generates one bounded press and release at the confirmed target. Cancel on blur, capture loss, timeout or frame change. Cancel edge input before target control. When it ends, return to view only. Never resume input silently. Keep Stop available in Desk and both menus.
+5. **Recover safely · app and desk/injector.go, ½ day.** Stop and Esc must restore local control without a network round trip. Stop both directions on lock, sleep, display change, grant loss, hook failure, failed injection or link loss. Invalidate the old queue and release held input on its destination. Record unresolved release failures in memory. Show Recovery required. Never replay an old press or inject into a protected desktop. Require verified neutral key and button state and fresh approval before rearming. If verification fails keep input off. Re-enumerate after HDMI or scale changes.
+6. **Run the release checks · both owners, 1 day.** Use the [matched experiments](../pointer-experiments/final.md) with one mouse for both legs. Repeat with the other mouse. Run the automated suite and ICM checks first. Verify both platform icons, Mac signing identity and compatible packages when building. Verify two real displays, HDMI, mixed scale, reversal, simultaneous attempts, held inputs, click targets, preview isolation, old clients, clipped pointers and interruption during every transition. Check idle and file-transfer loads. Require zero observed source drift, wrong or double actions, stuck input and unintended returns. Compare movement checkpoints and final positions since the OS may combine motion. Record median and p95 crossing-to-visible-motion time separately from network ping. Require local recovery within 2 seconds of lost contact. Missing coverage is inconclusive. Never ship on a simulated result alone.
+
+## Transition rules
+
+- **Local.** Check the live map, negotiated mode and both grants. Outward travel at the selected edge starts one request. Bind it to the connection, both grants, map revision, direction and a unique increasing ID. Use the same identity for request, acceptance, input, cancellation, return and cleanup. Ignore duplicates, stale replies and late packets. Same-session conflicts cancel both requests and return to local until the pointers leave the edge.
+- **Pending.** Hold the source at the crossing point. Keep only a bounded net movement delta for that ID. Require the target to complete the landing and read its actual location before acknowledging. Confirm that the ID is still current on both sides. A queued OS operation is insufficient. Start with a 250 ms safety timeout, no intentional dwell. Tune with hardware measurements. Cancel on a reversal, click, key, wheel, deadline, takeover or failure. Discard pending movement on cancellation. Keep a canceling physical action and its release local exactly once. Never replay a click. Stop pending work before a new attempt.
+- **Remote.** Apply the pending motion once under the same ID. Route subsequent motion, clicks, keys and scrolling only to the destination. Ignore the app’s injected events. An independent action at the receiving machine takes priority and stops remote control. Esc always stays local.
+- **Returning.** Send a final move clamped to the boundary on the destination. Confirm the actual boundary after OS processing. Stop accepting ordinary input for that ID. Invalidate queued work and confirm release before returning to the source inset. If the peer clips or refuses the move, cancel and restore local control with an explanation. Never override another app’s confinement. Use the same timeout and cancellation rules on return. On any uncertain transition, clear both grants and require new approvals. Keep routine successful trips armed.
+
+## Rollback
+
+Disable pointer routing on both devices and leave them in Local only. Restore cursor visibility, clear pending work and check held inputs. Keep the existing pairing, Messages, clipboard preferences and approved viewing intact where safe. Esc and Stop also stop sharing. Retain the saved layout. Require both computers to opt in again before a new test.
+
+See [what was actually tested](../../evidence/pointer-modes.md) and [the mode review](../pointer-modes/final.md).

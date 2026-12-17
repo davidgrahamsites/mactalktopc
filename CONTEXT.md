@@ -16,5 +16,7 @@ DECISIONS.md and HANDOFF.md
 ## Outputs
 Local release/Glidepair.app, release/Glidepair.exe, evidence/ and [Windows Codex handoff](WINDOWS-CODEX.md)
 
+For pointer changes use [the handoff rules](plans/pointer-handoff/final.md), [input safety](plans/pointer-reliability/final.md) and [0.6.0 checks](evidence/pointer-release.md).
+
 ## Human check
 Move from the Mac across a local display and onto Windows, then return.

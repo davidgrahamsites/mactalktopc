@@ -17,10 +17,13 @@ Follow ../plans/conversations/final.md and ../plans/thread-files/final.md for Me
 8. Distinguish the network link from input control. Show the missing Mac permission, an explicit settings button, Finder help, protected input and retry states. Wait for both control grants before showing the test edge.
 9. Keep the Mac IP visible in Desk, Screens, Send, Details and Messages. Prefer the active download host if it still appears in Addr. Show other private addresses separately. Copy only the address the user chose.
 10. Read Update from /state on each computer. Show the installed version, automatic setting, download progress, errors and ready state. Send update-check, update-auto and update-install through api.js. The app decides whether to install on quit.
+11. Read PointerMode, PeerMode, PointerCapable and Recovery from /state. Use mode to select edge, local or screens. Keep arm separate. Show the selected outer display and a single destination when both computers approve Edge switching.
+12. Open Screens in view only. Require both Screen clicks choices, fresh approvals and a one-way share before targeting. Freeze one frame with X-Glidepair-Frame. Send its Frame, X and Y through /point on one completed primary click. Discard drag, lost capture, blur and expired frames. Keep targeting off until the user chooses it again.
 
 ## Outputs
 Use input-guide.js for permission steps. Use index.html, app.js, diagram.js, viewer.js and style.css for the desk.
 Use updates.js and updates.css for the shared header. Messages refreshes /state separately because conversation revisions do not track updates or network changes.
+Use pointer.js and pointer.css for mode choices and guidance. Use diagram.js for edge labels and viewer.js for the frozen click target. Run `node panel/pointer_smoke.cjs` with Playwright installed to check the local mock. Set PLAYWRIGHT_ENGINE to webkit for the second browser.
 Use messages.html and messages.css for the conversation layout. Use message-threads.js for draft state and message-view.js for display. Use messages.js for interaction. Route both windows through api.js. Include the bundled dependency licenses in notices.txt.
 
 ## Human check
@@ -29,6 +32,10 @@ Start the link on the Mac. Check that Copy link copies the displayed address wit
 Copy the Mac IP from a connected Desk and Messages. Check the same address at phone width. If several addresses appear, check that each copy button selects only its own address.
 
 Check for updates on both computers. Turn automatic updates off and on. With a pending update, check the quit confirmation. Select Cancel. Check that Install & Restart stays available.
+
+Choose Edge switching on each computer. Allow control on each. Move through the marked edge. Check that only the destination pointer moves. Press Esc. Confirm that fresh approval is required.
+
+Share one screen. Confirm that hovering over it sends nothing. Select Screen clicks and Allow one click on both computers. Try a drag, then a fresh Target one click on a harmless control. Confirm that only the click takes effect and both grants clear.
 
 Open Messages. Draft a reply. Switch conversations and return. Check the text, quote and file point to the original conversation. Send a file and a caption. Check that Save appears on the other computer.
 

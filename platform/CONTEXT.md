@@ -16,10 +16,14 @@ types.go, ../_shared/native.md, ../app/http.go, ../app/actions.go, ../panel/mess
 9. Report protected sessions first. On the Mac, check Accessibility, Input Monitoring and event posting access in the same order as Request. Report retry when the input tap or hooks are inactive.
 10. Open a Mac settings pane or reveal the running app in Finder only after a local click. Derive the bundle path from the running executable.
 11. Read the Mac address from MenuAddress when the menu opens. Send update-check from either native menu. The app owns the actual update check.
+12. Consume source movement before it reaches the desktop. Use Quartz deltas on the Mac and the proposed Windows position minus the current physical position on Windows. Never center the pointer or change system clipping. Hide the Mac cursor once during forwarding. Balance that hide on return or cancellation.
+13. Observe the held source on a worker. Stop on drift or a failed read. Allow the verified return move. On the injection worker, post one landing and check the native position twice within 60 ms. Refuse clipped or inaccessible destinations.
+14. Reject input on a protected desktop. During recovery, check mouse buttons and modifiers. Check an ordinary key only when the injector reports its failed release. Keep input values out of logs.
 
 ## Outputs
 Native event loop, display functions, Menu, Indicator, Unread and OpenMessages.
 InputStatus returns protected, retry or ready. The Mac can also report accessibility, monitoring or post. This check never prompts or enables control.
+SetForwarding follows the outgoing handoff only. InjectVerified confirms one move. InputNeutral and Released report recovery checks. The desk worker owns pending input and retries no clicks.
 OpenInputHelp accepts only accessibility, monitoring and reveal on the Mac. Windows returns an unsupported action error.
 The Mac keeps a WebKit window. Windows opens an Edge app window when available.
 Run messages_smoke.py on the Mac for the temporary loopback window test.
@@ -27,6 +31,8 @@ ClipboardVersion, ClipboardText and SetClipboardText only adapt OS calls. The ap
 
 ## Human check
 Unplug the HDMI monitor and check that its bounds disappear.
+Use one mouse to cross the Mac left edge. Check that only Windows moves. Return through the Windows right edge. Repeat with the Windows mouse. Use an independent position observer on both computers. Check for drift while the Mac pointer is hidden.
+Press Escape while forwarding. Test lock, a dropped connection and a refused landing. Verify local control returns and no key or mouse button stays down.
 Open the Mac menu before and after a network change. Compare the address with the panel. Select Check for updates… on each computer. Confirm the update check starts and both apps stay open.
 Check the panel before and after granting each Mac permission. Confirm it still requires Allow control on both desktops. Lock and unlock one desktop. Confirm control stays off until granted again.
 Click each settings shortcut. Confirm the matching pane opens with no change to the permission. Check that Finder selects the running Glidepair.app.

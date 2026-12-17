@@ -10,3 +10,5 @@ Use platform/types.go for the event and display shapes. Supply a single native a
 - Keep two-way clipboard consent in the app. Check versions at the native boundary. Mark Glidepair writes and ignore them on read.
 
 - Pass images as PNG and files as absolute local paths between each native adapter and its local worker. Never send a source path across the network. Check the clipboard sequence at read and write. Reject protected and origin-tagged content.
+
+For Edge switching call SetForwarding on source ownership changes. Confirm landings with InjectVerified on the destination worker. Keep hook callbacks brief. Stop if the source drifts. Check InputNeutral and Released for each unresolved release before clearing Recovery.

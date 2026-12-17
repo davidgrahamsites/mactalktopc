@@ -17,10 +17,14 @@ async function request(url, body, timeout = 3500, json = false) {
       method:body === undefined ? 'GET' : 'POST', body, headers,
       cache:'no-store', credentials:'omit', redirect:'error', mode:'same-origin', signal:controller.signal
     })
-    if (!res.ok) throw new Error((await res.text()).trim() || 'Glidepair declined this request.')
+    if (!res.ok) {
+      const error = new Error((await res.text()).trim() || 'Glidepair declined this request.')
+      error.status = res.status
+      throw error
+    }
     if (res.status === 204) return
     if (url === 'state' || url.startsWith('messages?')) return await res.json()
-    if (url === 'frame') return await res.blob()
+    if (url === 'frame') return { image: await res.blob(), id: res.headers.get('X-Glidepair-Frame') }
   } catch (err) {
     if (controller.signal.aborted) throw new Error('No reply. Check both computers before trying again.')
     throw err

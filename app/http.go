@@ -3,7 +3,6 @@ package app
 import (
 	"crypto/rand"
 	"crypto/subtle"
-	"edges/desk"
 	"edges/exchange"
 	"edges/platform"
 	"encoding/hex"
@@ -92,6 +91,9 @@ func (s *Session) routes(files fs.FS, token string) http.Handler {
 			case "/frame":
 				s.mu.Lock()
 				b := s.frame
+				if id := s.frameToken(); id != "" {
+					h.Set("X-Glidepair-Frame", id)
+				}
 				s.mu.Unlock()
 				if len(b) == 0 {
 					w.WriteHeader(204)
@@ -130,17 +132,7 @@ func (s *Session) post(w http.ResponseWriter, r *http.Request) error {
 		}
 		return s.action(a)
 	case "/point":
-		var e platform.Event
-		if err := dec.Decode(&e); err != nil {
-			return err
-		}
-		s.mu.Lock()
-		defer s.mu.Unlock()
-		if !s.view.Online || s.watch == 0 || !s.Desk.Active() || s.Desk.Mode != "local" {
-			return errors.New("enable both computers before using the viewer")
-		}
-		s.send(message{T: "point", Input: &desk.Packet{Grant: s.Desk.Remote, E: e}, Share: s.watch})
-		return nil
+		return s.point(dec)
 	}
 	return errors.New("unknown request")
 }

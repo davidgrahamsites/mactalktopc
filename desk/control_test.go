@@ -1,17 +1,18 @@
 package desk
 
 import (
-	"fmt"
+	"slices"
 	"testing"
 )
 
-// A test peer records only synthetic fixture traffic. Each test controls
-// delivery order explicitly, including simultaneous edge requests.
+// These fixtures use synthetic events and explicit packet delivery. By
+// default the adapter verifies immediately. Handoff tests delay completion.
 type testPeer struct {
 	*Control
-	sent    []Packet
-	applied []Event
-	resets  int
+	sent             []Packet
+	applied          []Event
+	switches         []bool
+	resets, failures int
 }
 
 func newTestPeer(mac, left bool) *testPeer {
@@ -25,31 +26,81 @@ func newTestPeer(mac, left bool) *testPeer {
 	p.Send = func(q Packet) { p.sent = append(p.sent, q) }
 	p.Apply = func(e Event) bool { p.applied = append(p.applied, e); return true }
 	p.Reset = func() { p.resets++ }
+	p.Verify = func(e Event, done func(bool)) bool { done(p.Apply(e)); return true }
+	p.Forward = func(on bool) { p.switches = append(p.switches, on) }
+	p.Fail = func() { p.failures++ }
 	return p
 }
+
 func (p *testPeer) start(row, overshoot int) Event {
 	d := outer(p.Here, p.right())
 	dir := 1
 	if !p.right() {
 		dir = -1
 	}
-	return Event{Kind: "move", X: side(d, p.right()) + dir*overshoot, Y: d.Y + row%(d.H), DX: dir * (overshoot + 1)}
+	return Event{Kind: "move", X: side(d, p.right()) + dir*overshoot, Y: d.Y + row%d.H, DX: dir * (overshoot + 1)}
 }
+
 func (p *testPeer) sendOne(t *testing.T, e Event, op string) Packet {
 	t.Helper()
-	count := len(p.sent)
+	n := len(p.sent)
 	used, stop := p.Physical(e)
-	if !used || stop || len(p.sent) != count+1 || p.sent[count].Op != op {
-		t.Fatalf("expected %s, used=%v stop=%v sent=%d mode=%s", op, used, stop, len(p.sent)-count, p.Mode)
+	if !used || stop || len(p.sent) != n+1 || p.sent[n].Op != op {
+		t.Fatalf("expected %s, used=%v stop=%v sent=%d mode=%s", op, used, stop, len(p.sent)-n, p.Mode)
 	}
-	return p.sent[count]
+	return p.sent[n]
 }
+
 func (p *testPeer) expectLocal(t *testing.T, e Event) {
 	t.Helper()
 	n := len(p.sent)
 	if used, stop := p.Physical(e); used || stop || len(p.sent) != n || p.Mode != "local" {
-		t.Fatalf("expected local event, used=%v stop=%v mode=%s", used, stop, p.Mode)
+		t.Fatalf("expected local input, used=%v stop=%v state=%s", used, stop, p.Mode)
 	}
+}
+
+func (p *testPeer) lastPacket(t *testing.T, op string) Packet {
+	t.Helper()
+	if len(p.sent) == 0 || p.sent[len(p.sent)-1].Op != op {
+		t.Fatalf("expected %s in %s", op, p.Mode)
+	}
+	return p.sent[len(p.sent)-1]
+}
+
+func (p *testPeer) take(t *testing.T, q Packet) {
+	t.Helper()
+	if !p.Receive(q) {
+		t.Fatalf("rejected %s %d/%d in %s", q.Op, q.ID, q.Seq, p.Mode)
+	}
+}
+
+func enterPair(t *testing.T, a, b *testPeer, e Event) Packet {
+	t.Helper()
+	p := a.sendOne(t, e, "enter")
+	if a.Mode != "pending" || !a.Origin() {
+		t.Fatal("entry skipped pending")
+	}
+	b.take(t, p)
+	a.take(t, b.lastPacket(t, "accept"))
+	if a.Mode != "sending" || b.Mode != "receiving" || b.Origin() {
+		t.Fatal("handoff failed")
+	}
+	return p
+}
+
+func returnPair(t *testing.T, a, b *testPeer, e Event) Packet {
+	t.Helper()
+	p := a.sendOne(t, e, "leave")
+	if a.Mode != "returning" {
+		t.Fatal("return skipped boundary check")
+	}
+	b.take(t, p)
+	a.take(t, b.lastPacket(t, "left"))
+	b.take(t, a.lastPacket(t, "home"))
+	if a.Mode != "local" || b.Mode != "local" || !a.Active() || !b.Active() {
+		t.Fatal("routine return did not preserve grants")
+	}
+	return p
 }
 
 func TestPreserveLocalMonitorSeams(t *testing.T) {
@@ -63,25 +114,21 @@ func TestPreserveLocalMonitorSeams(t *testing.T) {
 func TestHundredRoundTripsEachWay(t *testing.T) {
 	for _, left := range []bool{true, false} {
 		for _, mac := range []bool{true, false} {
-			src, dst := newTestPeer(mac, left), newTestPeer(!mac, left)
+			a, b := newTestPeer(mac, left), newTestPeer(!mac, left)
 			for n := 0; n < 100; n++ {
-				edge := src.start(n*73, 0)
-				enter := src.sendOne(t, edge, "enter")
-				if !dst.Receive(enter) || src.Mode != "sending" || dst.Mode != "receiving" || len(dst.applied) != n+1 {
-					t.Fatalf("handoff failed on trip %d", n)
+				edge := a.start(n*73, 0)
+				enter := enterPair(t, a, b, edge)
+				if !inside(outer(b.Here, b.right()), enter.E.X, enter.E.Y) || enter.ID != uint64(n+1) || len(b.applied) != n*2+1 || len(a.applied) != n {
+					t.Fatal("wrong landing or duplicate move")
 				}
-				if !inside(outer(dst.Here, dst.right()), enter.E.X, enter.E.Y) {
-					t.Fatal("missed destination monitor")
+				leave := returnPair(t, a, b, Event{Kind: "move", DX: -4 * edge.DX})
+				if leave.ID != enter.ID || len(a.applied) != n+1 || len(b.applied) != n*2+2 {
+					t.Fatal("wrong return count")
 				}
-				leave := src.sendOne(t, Event{Kind: "move", DX: -4 * edge.DX}, "leave")
-				if !dst.Receive(leave) || src.Mode != "local" || dst.Mode != "local" || len(src.applied) != n+1 {
-					t.Fatalf("return failed on trip %d", n)
+				if !inside(outer(a.Here, a.right()), a.X, a.Y) || !slices.Equal(a.switches[n*2:], []bool{true, false}) || len(b.switches) != 0 {
+					t.Fatal("wrong return or origin lifecycle")
 				}
-				arrival := src.applied[n]
-				if !inside(outer(src.Here, src.right()), arrival.X, arrival.Y) {
-					t.Fatal("returned to wrong monitor")
-				}
-				src.expectLocal(t, arrival)
+				a.expectLocal(t, a.applied[n])
 			}
 		}
 	}
@@ -89,92 +136,95 @@ func TestHundredRoundTripsEachWay(t *testing.T) {
 
 func TestFastOvershootAndOneUnitReversal(t *testing.T) {
 	for _, mac := range []bool{true, false} {
-		for _, delta := range []int{0, 27} {
-			t.Run(fmt.Sprintf("Mac=%t/overshoot=%d", mac, delta), func(t *testing.T) {
-				p := newTestPeer(mac, true)
-				s := p.start(126, delta)
-				p.sendOne(t, s, "enter")
-				dir := 1
-				if p.right() {
-					dir = -1
-				}
-				p.sendOne(t, Event{Kind: "move", DX: dir}, "leave")
-			})
+		for _, left := range []bool{true, false} {
+			a, b := newTestPeer(mac, left), newTestPeer(!mac, left)
+			enter := enterPair(t, a, b, a.start(126, 27))
+			dir := -1
+			if !a.right() {
+				dir = 1
+			}
+			step := a.sendOne(t, Event{Kind: "move", DX: dir}, "input")
+			b.take(t, step)
+			if step.E.X != enter.E.X+dir || a.Mode != "sending" || len(a.applied) > 0 {
+				t.Fatal("first reversal jumped the edge")
+			}
+			out := returnPair(t, a, b, Event{Kind: "move", DX: dir * 700})
+			if out.E.X != side(outer(b.Here, b.right()), b.right()) || len(b.applied) != 3 {
+				t.Fatal("overshoot missed boundary")
+			}
 		}
 	}
 }
 
-func TestOnlyMacWinsSimultaneousRequests(t *testing.T) {
-	for _, firstMac := range []bool{true, false} {
-		a, b := newTestPeer(true, true), newTestPeer(false, true)
-		fromMac := a.sendOne(t, a.start(190, 0), "enter")
-		fromPC := b.sendOne(t, b.start(210, 0), "enter")
-		if firstMac {
-			b.Receive(fromMac)
-			a.Receive(fromPC)
-		} else {
-			a.Receive(fromPC)
-			b.Receive(fromMac)
+func TestSimultaneousRequestsCancelUntilBothLeaveEdge(t *testing.T) {
+	a, b := newTestPeer(true, false), newTestPeer(false, false)
+	x := a.sendOne(t, a.start(190, 0), "enter")
+	y := b.sendOne(t, b.start(210, 0), "enter")
+	b.take(t, x)
+	a.take(t, y)
+	b.take(t, a.lastPacket(t, "cancel"))
+	a.take(t, b.lastPacket(t, "cancel"))
+	for _, p := range []*testPeer{a, b} {
+		if p.Mode != "local" || len(p.applied) != 0 || !slices.Equal(p.switches, []bool{true, false}) {
+			t.Fatal("conflict moved a cursor")
 		}
-		if a.Mode != "sending" || b.Mode != "receiving" || len(a.applied) != 0 || len(b.applied) != 1 {
-			t.Fatalf("dual owner or missing winner: %s/%s", a.Mode, b.Mode)
-		}
-		if !b.Receive(a.sendOne(t, Event{Kind: "move", DX: 25}, "input")) || len(b.applied) != 2 {
-			t.Fatal("winning controller lost authority")
-		}
+		p.expectLocal(t, p.start(190, 0))
+		p.expectLocal(t, Event{Kind: "move", X: 100, Y: 180, DX: 1})
 	}
+	enterPair(t, a, b, a.start(190, 0))
 }
 
 func TestHeldInputAndEmergencyRelease(t *testing.T) {
 	for _, press := range []Event{{Kind: "button", Button: 1, Down: true}, {Kind: "key", Key: 225, Down: true}} {
-		a := newTestPeer(true, true)
+		a, b := newTestPeer(true, true), newTestPeer(false, true)
 		up := press
 		up.Down = false
+		grant := a.Grant
+		a.Stop()
 		a.expectLocal(t, press)
+		a.Grant = grant
 		a.expectLocal(t, a.start(300, 0))
 		a.expectLocal(t, up)
-		a.sendOne(t, a.start(300, 0), "enter")
-		a.sendOne(t, press, "input")
-		a.sendOne(t, Event{Kind: "move", DX: -10}, "input")
+		enterPair(t, a, b, a.start(300, 0))
+		b.take(t, a.sendOne(t, press, "input"))
+		b.take(t, a.sendOne(t, Event{Kind: "move", DX: -10}, "input"))
+		b.take(t, a.sendOne(t, up, "input"))
 		if a.Mode != "sending" {
-			t.Fatal("crossed during drag or modifier hold")
+			t.Fatal("crossed during drag, modifier hold or release")
 		}
-		a.sendOne(t, up, "input")
-		a.sendOne(t, Event{Kind: "move", DX: -1}, "leave")
-		a.sendOne(t, a.start(300, 0), "enter")
+		returnPair(t, a, b, Event{Kind: "move", DX: -1})
+		enterPair(t, a, b, a.start(300, 0))
+		b.take(t, a.sendOne(t, press, "input"))
 		before := len(a.sent)
-		used, stop := a.Physical(Event{Kind: "key", Key: 41, Down: true})
-		if !used || !stop || len(a.sent) != before {
+		if used, stop := a.Physical(Event{Kind: "key", Key: 41, Down: true}); !used || !stop || len(a.sent) != before {
 			t.Fatal("escape left the local computer")
 		}
 		a.Stop()
 		if a.Active() || a.Mode != "local" || a.resets < 2 {
 			t.Fatal("stop did not reset ownership")
 		}
+		if used, stop := a.Physical(up); !used || stop {
+			t.Fatal("orphan release leaked to local app")
+		}
 	}
 }
 
 func TestDisconnectAndGrantReplacement(t *testing.T) {
 	a, b := newTestPeer(true, true), newTestPeer(false, true)
-	enter := a.sendOne(t, a.start(12, 0), "enter")
-	if !b.Receive(enter) {
-		t.Fatal("entry failed")
-	}
+	enter := enterPair(t, a, b, a.start(12, 0))
 	old := a.sendOne(t, Event{Kind: "key", Key: 4, Down: true}, "input")
-	if !b.Receive(old) {
-		t.Fatal("input failed")
-	}
+	b.take(t, old)
 	b.Stop()
 	if b.Active() || b.Mode != "local" {
 		t.Fatal("disconnect kept receiving")
 	}
 	count := len(b.applied)
-	b.Receive(enter)
-	b.Receive(old)
+	b.take(t, enter)
+	b.take(t, old)
 	b.Grant = 123
-	b.Here = b.Here[:1] // HDMI unplugged
-	b.Receive(enter)
-	b.Receive(old)
+	b.Here = b.Here[:1]
+	b.take(t, enter)
+	b.take(t, old)
 	if b.Mode != "local" || len(b.applied) != count {
 		t.Fatal("stale grant wrote input")
 	}
@@ -182,11 +232,8 @@ func TestDisconnectAndGrantReplacement(t *testing.T) {
 	a.Remote = b.Grant
 	a.There = b.Here
 	a.Physical(Event{Kind: "key", Key: 4, Down: false})
-	if !b.Receive(a.sendOne(t, a.start(12, 0), "enter")) || len(b.applied) != count+1 {
-		t.Fatal("new grant or display layout failed")
-	}
-	b.Receive(old)
-	b.Receive(Packet{Op: "leave", Grant: enter.Grant})
+	enterPair(t, a, b, a.start(12, 0))
+	b.take(t, old)
 	if b.Mode != "receiving" || len(b.applied) != count+1 {
 		t.Fatal("old session changed current grant")
 	}
@@ -199,35 +246,32 @@ func TestViewerUsesOnlyPrimaryDisplay(t *testing.T) {
 	b := newTestPeer(false, true)
 	primary := b.Here[0]
 	for _, origin := range []int{0, 5000, 10000} {
-		n := len(b.applied)
-		if !b.Point(Packet{Grant: b.Grant, E: Event{X: origin, Y: origin, Button: 1, Down: true}}) || len(b.applied) != n+2 {
-			t.Fatal("valid point rejected")
+		e, ok := Target(b.Here, origin, origin)
+		if !ok || e.Kind != "move" || e.X != primary.X+origin*(primary.W-1)/10000 || e.Y != primary.Y+origin*(primary.H-1)/10000 {
+			t.Fatalf("wrong target %+v", e)
 		}
-		moved := b.applied[n]
-		if moved.Kind != "move" || moved.X != primary.X+origin*(primary.W-1)/10000 || moved.Y != primary.Y+origin*(primary.H-1)/10000 {
-			t.Fatalf("wrong target %+v", moved)
+		if b.Point(Packet{Grant: b.Grant, E: e}) || len(b.applied) > 0 {
+			t.Fatal("legacy point path still enabled")
 		}
 	}
-	n := len(b.applied)
-	b.Point(Packet{Grant: b.Grant - 1, E: Event{Button: 1}})
-	for _, bad := range []Event{{X: -1}, {Y: 10001}, {Button: 4}} {
-		b.Point(Packet{Grant: b.Grant, E: bad})
+	for _, e := range []Event{{X: -1}, {Y: 10001}, {X: 10001}, {Y: -1}} {
+		if _, ok := Target(b.Here, e.X, e.Y); ok {
+			t.Fatal("invalid coordinates accepted")
+		}
 	}
-	if len(b.applied) != n {
-		t.Fatal("unauthorized panel action applied")
+	if _, ok := Target(b.Here[1:], 0, 0); ok {
+		t.Fatal("no primary display")
 	}
 }
 
 func TestRejectMalformedInput(t *testing.T) {
-	b := newTestPeer(false, true)
-	b.Mode = "receiving"
 	for _, e := range []Event{{Kind: "move", X: 999999}, {Kind: "key", Key: 41}, {Kind: "key", Key: 255}, {Kind: "button", Button: -1}, {Kind: "wheel", DY: 121}, {Kind: "unknown"}} {
-		if b.Receive(Packet{Op: "input", Grant: b.Grant, E: e}) {
+		a, b := newTestPeer(true, true), newTestPeer(false, true)
+		enterPair(t, a, b, a.start(140, 0))
+		a.send("input", e)
+		if b.Receive(a.lastPacket(t, "input")) || len(b.applied) != 1 {
 			t.Fatalf("accepted invalid packet %+v", e)
 		}
-	}
-	if len(b.applied) != 0 {
-		t.Fatal("injected invalid input")
 	}
 }
 
@@ -240,6 +284,11 @@ func BenchmarkPairedMoves(b *testing.B) {
 			b.Fatal("lost input")
 		}
 	}
+	z.Send = func(p Packet) {
+		if !a.Receive(p) {
+			b.Fatal("lost response")
+		}
+	}
 	a.Physical(a.start(200, 0))
 	a.Physical(Event{Kind: "move", DX: 120})
 	delivered = 0
@@ -250,59 +299,5 @@ func BenchmarkPairedMoves(b *testing.B) {
 	}
 	if delivered != b.N {
 		b.Fatalf("delivered %d of %d", delivered, b.N)
-	}
-}
-
-func TestFailClosedOnLockOrInjectionFailure(t *testing.T) {
-	p := newTestPeer(true, true)
-	if used, stop := p.Physical(Event{Kind: "stop"}); used || !stop {
-		t.Fatal("lock did not request stop")
-	}
-	p.Stop()
-	p.expectLocal(t, p.start(45, 0))
-	p.Grant = 70
-	p.Remote = 0
-	p.expectLocal(t, p.start(45, 0))
-	p.Remote = 71
-	p.sendOne(t, p.start(45, 0), "enter")
-	p.Apply = func(Event) bool { return false }
-	if _, stop := p.Physical(Event{Kind: "move", DX: -6}); !stop {
-		t.Fatal("failed home landing retained control")
-	}
-	if p.Point(Packet{Grant: p.Grant, E: Event{X: 5000, Y: 5000, Button: 1}}) {
-		t.Fatal("viewer accepted failed move")
-	}
-}
-
-func TestInboundRequiresHandoffAndValidInput(t *testing.T) {
-	p := newTestPeer(false, true)
-	wrong := Packet{Grant: p.Grant, Op: "input", E: Event{Kind: "button", Button: 1, Down: true}}
-	p.Receive(wrong)
-	if len(p.applied) != 0 {
-		t.Fatal("button accepted without entering")
-	}
-	p.expectLocal(t, Event{Kind: "key", Key: 4, Down: true})
-	enter := Packet{Grant: p.Grant, Op: "enter", E: Event{Kind: "move", X: 3, Y: 30}}
-	if p.Receive(enter) || len(p.applied) != 0 {
-		t.Fatal("local held key lost priority")
-	}
-	p.expectLocal(t, Event{Kind: "key", Key: 4, Down: false})
-	if !p.Receive(enter) {
-		t.Fatal("valid enter rejected")
-	}
-	p.Point(Packet{Grant: p.Grant, E: Event{Button: 1}})
-	if len(p.applied) != 1 {
-		t.Fatal("viewer stole the active controller")
-	}
-	if p.Receive(Packet{Grant: p.Grant, Op: "unknown"}) {
-		t.Fatal("unrecognized operation accepted")
-	}
-	for _, e := range []Event{{Kind: "button", Button: 3, Down: true}, {Kind: "button", Button: 3}, {Kind: "wheel", DY: -1}} {
-		if !p.Receive(Packet{Grant: p.Grant, Op: "input", E: e}) || p.applied[len(p.applied)-1] != e {
-			t.Fatal("missing button or wheel input")
-		}
-	}
-	if used, stop := p.Physical(Event{Kind: "move"}); used || stop {
-		t.Fatal("zero-delta movement revoked active input")
 	}
 }

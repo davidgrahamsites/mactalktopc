@@ -16,6 +16,8 @@ import (
 )
 
 type View struct {
+	PointerMode, PeerMode                                                       string
+	PointerCapable, Recovery                                                    bool
 	Update                                                                      updater.Status
 	InputStatus                                                                 string
 	CanMedia, ShareMedia, OtherMedia                                            bool
@@ -57,10 +59,15 @@ type Session struct {
 	url, inbox, receipts  string
 	sharing               uint64
 	watch                 uint64
-	viewerDown            time.Time
+	pointer               pointerSession
 	Quit                  chan struct{}
 }
 type message struct {
+	PointerMode              string        `json:",omitempty"`
+	Frame                    string        `json:",omitempty"`
+	Target                   *clickRequest `json:",omitempty"`
+	TargetGrant, SourceGrant uint64        `json:",omitempty"`
+
 	MediaCap, MediaGrant  bool             `json:",omitempty"`
 	Media                 *clipmedia.Frame `json:",omitempty"`
 	ClipOrder             uint64           `json:",omitempty"`
@@ -84,10 +91,11 @@ type message struct {
 func New(d *state.Store, mac bool, inbox, receipts string) *Session {
 	s := &Session{clipLocal: 1, mediaIn: make(chan mediaPacket, 48), copies: make(chan edit, 1), Store: d, inbox: inbox, receipts: receipts, Quit: make(chan struct{}, 1)}
 	s.Network = link.Service{Mac: mac, Store: d, Dial: make(chan string, 1), Serve: s.serve, Report: s.report}
-	i := desk.NewInjector(platform.Inject, func() { s.mu.Lock(); defer s.mu.Unlock(); s.stop("Input unavailable. Check desktop permissions.") })
-	s.Desk = desk.Control{Mac: mac, Left: !d.Get().Flip, Mode: "local", Reset: i.Reset, Apply: i.Push, Send: func(p desk.Packet) { s.send(message{T: "control", Input: &p}) }}
+
+	s.Desk = desk.Control{Mac: mac, Left: !d.Get().Flip, Mode: "local", Send: func(p desk.Packet) { s.send(message{T: "control", Input: &p}) }}
+	s.bindPointer(platform.Inject, platform.InjectVerified, platform.SetForwarding, platform.InputNeutral)
 	settings := d.Get()
-	s.view = View{ShareMedia: settings.Pin != "" && settings.ShareText && settings.ShareMedia, Clipboard: settings.Pin != "" && settings.ShareText, Mac: mac, Status: "Looking for your other computer", Label: d.Get().Label}
+	s.view = View{PointerMode: edgeMode, ShareMedia: settings.Pin != "" && settings.ShareText && settings.ShareMedia, Clipboard: settings.Pin != "" && settings.ShareText, Mac: mac, Status: "Looking for your other computer", Label: d.Get().Label}
 	return s
 }
 func (s *Session) report(text string) { s.mu.Lock(); defer s.mu.Unlock(); s.view.Status = text }
@@ -98,15 +106,17 @@ func (s *Session) send(m message) {
 }
 func (s *Session) publish() {
 	if s.view.Online {
-		m := message{T: "state", Displays: s.Desk.Here, Grant: s.Desk.Grant, Share: s.sharing, Left: s.Desk.Left, Label: s.view.Label}
+		m := message{T: "state", Displays: s.Desk.Here, PointerMode: s.view.PointerMode, Grant: s.grant(), Share: s.sharing, Left: s.Desk.Left, Label: s.view.Label}
 		s.chatState(&m)
 		s.clipState(&m)
 		s.send(m)
 	}
 }
 func (s *Session) stop(note string) {
-	s.Desk.Stop()
-	s.viewerDown = time.Time{}
+	if s.clickPending() {
+		note = clickUnconfirmed + " " + note
+	}
+	s.disarm()
 	s.sharing = 0
 	s.view.Notice = note
 	s.publish()
@@ -114,15 +124,7 @@ func (s *Session) stop(note string) {
 func (s *Session) Physical(e platform.Event) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if e.Kind == "key" && e.Key == 41 && e.Down && (s.sharing != 0 || !s.viewerDown.IsZero()) {
-		s.stop("Sharing stopped locally.")
-		return true
-	}
-	consume, stop := s.Desk.Physical(e)
-	if stop {
-		s.stop("Local control restored.")
-	}
-	return consume
+	return s.physical(e)
 }
 func (s *Session) serve(p *link.Peer) {
 	s.mu.Lock()
@@ -149,6 +151,10 @@ func (s *Session) serve(p *link.Peer) {
 		s.endChat()
 		s.peer = nil
 		s.view.Online = false
+		s.view.PointerCapable = false
+		s.view.PeerMode = ""
+		s.pointer.peerGrant = 0
+		s.pointer.lastClick = clickReceipt{}
 		s.mine = false
 		s.theirs = false
 		s.view.Code = ""
@@ -240,50 +246,24 @@ func (s *Session) receive(m message) bool {
 		s.view.OtherMedia = otherMedia
 		s.clipRemote = m.ClipGrant
 		s.view.OtherLabel = m.Label
-		if (len(s.Desk.There) > 0 && !slices.Equal(s.Desk.There, m.Displays)) || (!s.view.Mac && s.Desk.Left != m.Left) {
-			if !s.view.Mac {
-				s.Desk.Left = m.Left
-			}
-			s.stop("Layout changed. Check the displays.")
-		}
-		if s.Desk.Remote != m.Grant {
-			s.viewerDown = time.Time{}
-			s.Desk.Home()
-		}
-		s.Desk.Remote = m.Grant
-		s.Desk.There = m.Displays
-		if s.watch != m.Share {
-			s.frame = nil
-			s.buffer = nil
-			s.watch = m.Share
-		}
+		s.peerPointer(m)
 		return true
 	case "control":
 		if m.Input == nil {
 			return false
 		}
-		if !s.Desk.Receive(*m.Input) {
+		if s.view.PointerMode == edgeMode && s.view.PeerMode == edgeMode && s.Desk.Active() && !s.Desk.Receive(*m.Input) {
 			s.stop("Control paused.")
 		}
 		return true
 	case "point":
-		if m.Input == nil {
-			return false
-		}
-		if s.sharing != 0 && s.sharing == m.Share && m.Input.Grant == s.Desk.Grant && s.Desk.Active() && s.Desk.Mode == "local" {
-			if m.Input.E.Button != 0 {
-				if m.Input.E.Down {
-					s.viewerDown = time.Now()
-				} else {
-					s.viewerDown = time.Time{}
-				}
-			} else if !s.viewerDown.IsZero() {
-				s.viewerDown = time.Now()
-			}
-		}
-		if s.sharing != 0 && s.sharing == m.Share && !s.Desk.Point(*m.Input) {
-			s.stop("Control paused.")
-		}
+		// Older viewers sent motion on hover. Never translate these to clicks.
+		return true
+	case "target-result":
+		s.clickResult(m)
+		return true
+	case "target":
+		s.receiveClick(m)
 		return true
 	case "frame":
 		if m.Share == 0 || m.Share != s.watch {
@@ -295,6 +275,7 @@ func (s *Session) receive(m message) bool {
 		s.buffer = append(s.buffer, m.Data...)
 		if m.Final {
 			s.frame = s.buffer
+			s.pointer.screens.received = frameStamp{m.Frame, time.Now()}
 			s.buffer = nil
 		}
 		return true
@@ -303,11 +284,13 @@ func (s *Session) receive(m message) bool {
 	}
 }
 func (s *Session) Tick() {
+	go s.pointerClock()
 	for range time.Tick(250 * time.Millisecond) {
 		ds := platform.Displays()
 		unlocked := platform.Unlocked()
 		inputStatus := platform.InputStatus()
 		ready := unlocked && inputStatus == "ready" && platform.Ready()
+		s.checkRecovery(ready)
 		s.mu.Lock()
 		if !slices.Equal(ds, s.Desk.Here) {
 			s.Desk.Here = ds
@@ -320,12 +303,9 @@ func (s *Session) Tick() {
 		s.view.InputStatus = inputStatus
 		s.view.Ready = ready
 		s.clipLock(!unlocked)
-		if !s.viewerDown.IsZero() && time.Since(s.viewerDown) > 2*time.Second {
-			s.stop("Viewer drag timed out. Local control restored.")
-		}
 		platform.Unread(s.unread())
-		platform.Indicator(s.Desk.Grant != 0, s.sharing != 0)
-		if (!ready && s.Desk.Grant != 0) || (!unlocked && s.sharing != 0) {
+		platform.Indicator(s.grant() != 0, s.sharing != 0)
+		if (!ready && s.grant() != 0) || (!unlocked && s.sharing != 0) {
 			s.stop("Control paused. Check lock and permissions.")
 		}
 		if s.peer != nil {

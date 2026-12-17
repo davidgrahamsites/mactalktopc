@@ -1,6 +1,6 @@
 # Glidepair handoff
 
-The Mac build produces both apps in [release](release). Keep one current build per target. Start with the [setup guide](README.md), then read [verification](evidence/checks.md). Use the [shared GitHub repository](https://github.com/davidgrahamsites/mactalktopc). Work on the mac branch here and the windows branch on Windows. Both branches start with the full project. Use separate clones. The [Windows release](https://github.com/davidgrahamsites/mactalktopc/releases/tag/v0.4.0) has the executable and its SHA-256. The Mac app stays local.
+The Mac build produces both apps in [release](release). Keep one current build per target. Start with the [setup guide](README.md), then read [verification](evidence/checks.md). Use the [shared GitHub repository](https://github.com/davidgrahamsites/mactalktopc). Work on the mac branch here and the windows branch on Windows. Both branches start with the full project. Use separate clones. Use [GitHub Releases](https://github.com/davidgrahamsites/mactalktopc/releases/latest) for both packages.
 
 ## Sync the two Codex workspaces
 
@@ -13,6 +13,14 @@ Read the [Windows guide](WINDOWS-CODEX.md), [project decisions](DECISIONS.md), [
 5. Record changes, tests and the next hardware check here when handing off work. Keep credentials, machine addresses and private data out of Git. Commit and push the handoff with the work when requested. Read the peer branch again before editing shared interfaces.
 
 ### Current handoff
+
+## 2026-12-17 · Glidepair 0.6.0
+
+Both apps now have Edge switching, Local only and Screen clicks. Read [release checks](evidence/pointer-release.md). See [the combined design](plans/pointer-handoff/final.md) and [the original failure](evidence/pointer-modes.md) for background.
+
+On Windows use **Check for updates** then **Install & Restart**. Confirm both versions before enabling input. Keep Windows on the left. Select **Desk → Edge switching → Allow control** on both computers. Cross the Mac’s outer left edge and return through the Windows right edge with the same mouse. Watch the stationary screen. Press **Esc** if the wrong pointer moves. Repeat from Windows. Test a held button, a display change, Stop and one deliberate click in Screens. Record hardware results separately. Do not publish real addresses or input.
+
+## 2026-12-16 · Automatic updates 0.5.0
 
 Glidepair 0.5.0 adds **Check for updates** to Desk, Messages and the native menus. The Mac also shows **Mac IP** when paired. See [update verification](evidence/updates.md). Quit any older Windows copy and install [Glidepair.exe](https://github.com/davidgrahamsites/mactalktopc/releases/latest/download/Glidepair.exe) once. Check the Mac address on the PC’s private subnet. The Mac panel reported **Up to date**. The public update client verified both downloads. Verify **Up to date** on Windows. Test an upgrade on Windows 11 with the next signed release.
 

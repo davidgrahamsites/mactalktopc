@@ -24,6 +24,9 @@ func fixture(t *testing.T, mac bool) *Session {
 	s := New(d, mac, filepath.Join(dir, "inbox"), filepath.Join(dir, "receipts"))
 	s.Desk.Here = []desk.Display{{ID: "A", W: 1440, H: 900, Primary: true, Scale: 100}}
 	s.view.Ready = true
+	s.Desk.Forward = func(bool) {}
+	s.Desk.Apply = func(desk.Event) bool { return true }
+	s.Desk.Verify = func(e desk.Event, done func(bool)) bool { done(s.Desk.Apply(e)); return true }
 	return s
 }
 func until(t *testing.T, s *Session, ok func() bool) {
@@ -63,11 +66,13 @@ func must(t *testing.T, s *Session, op, value string) {
 }
 func TestPairRouteAndTransfer(t *testing.T) {
 	a, b := fixture(t, true), fixture(t, false)
+	// Exercise the alternate layout as well as the default Windows-left desk.
+	a.Desk.Left, b.Desk.Left = true, true
 	events := make(chan desk.Event, 256)
 	b.Desk.Apply = func(e desk.Event) bool { events <- e; return true }
 	a.Desk.Apply = func(e desk.Event) bool { return true }
 	closePair := pair(t, a, b)
-	if a.action(Action{"arm", ""}) == nil || a.action(Action{"pair", "wrong"}) == nil {
+	if a.action(Action{"arm", edgeMode}) == nil || a.action(Action{"pair", "wrong"}) == nil {
 		t.Fatal("premature approval")
 	}
 	must(t, a, "pair", "test")
@@ -77,7 +82,7 @@ func TestPairRouteAndTransfer(t *testing.T) {
 	must(t, b, "pair", "test")
 	for _, s := range []*Session{a, b} {
 		until(t, s, func() bool { return s.view.Online && len(s.Desk.There) == 1 })
-		must(t, s, "arm", "")
+		must(t, s, "arm", edgeMode)
 	}
 	for _, s := range []*Session{a, b} {
 		until(t, s, s.Desk.Active)
@@ -96,6 +101,7 @@ func TestPairRouteAndTransfer(t *testing.T) {
 	if !a.Physical(desk.Event{Kind: "move", X: 1439, Y: 350, DX: 2}) {
 		t.Fatal("no switch")
 	}
+	until(t, a, func() bool { return a.Desk.Mode == "sending" })
 	for i := 0; i < 60; i++ {
 		if !a.Physical(desk.Event{Kind: "move", DX: 1}) {
 			t.Fatal("lost movement")

@@ -8,6 +8,7 @@
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="updates.css">
+  <link rel="stylesheet" href="pointer.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -50,6 +51,17 @@
       <button data-page="details">Details</button>
       <span id="latency" class="mono"></span>
     </nav>
+    <div id="pointerModes" hidden>
+      <div class="modePicker">
+        <span class="over" id="modeLabel">This computer</span>
+        <div role="group" aria-labelledby="modeLabel" id="modeOptions">
+          <button data-mode="edge" aria-pressed="false">Edge switching</button>
+          <button data-mode="local" aria-pressed="false">Local only</button>
+          <button data-mode="screens" aria-pressed="false" hidden>Screen clicks</button>
+        </div>
+      </div>
+      <div id="modePeer"><span id="peerRole"></span> · <strong id="peerChoice"></strong></div>
+    </div>
     <div class="strip alert" id="activity" hidden>
       <strong id="usage"></strong><span id="broadcast"></span>
     </div>
@@ -66,8 +78,8 @@
         <div class="layout" id="layout">
           <div class="computer" id="mac">
             <svg class="monitors" aria-hidden="true" viewBox="0 0 300 164"></svg>
-            <h2>Mac<span class="here" hidden>Local</span></h2>
-            <div class="resolution mono"></div><div class="task"></div>
+            <h2>Mac<span class="here" hidden>This computer</span></h2>
+            <div class="resolution mono"></div><div class="edgeHint" hidden></div><div class="task"></div>
           </div>
           <div id="bridge" aria-hidden="true">
             <svg viewBox="0 0 80 28">
@@ -80,8 +92,8 @@
           </div>
           <div class="computer" id="pc">
             <svg class="monitors" aria-hidden="true" viewBox="0 0 300 164"></svg>
-            <h2>Windows<span class="here" hidden>Local</span></h2>
-            <div class="resolution mono"></div><div class="task"></div>
+            <h2>Windows<span class="here" hidden>This computer</span></h2>
+            <div class="resolution mono"></div><div class="edgeHint" hidden></div><div class="task"></div>
           </div>
         </div>
       </div>
@@ -184,12 +196,19 @@
     </section>
     <section id="screen" hidden>
       <div class="strip row">
-        <div><h1>Primary screen</h1><p id="shareNote"></p></div>
+        <div><h1 id="shareTitle">Primary screen</h1><p id="shareNote"></p></div>
         <button id="share" class="primary"></button>
       </div>
       <div class="box" id="viewer">
-        <div id="frameStatus" role="status"></div>
-        <canvas id="frame" aria-label="Other computer’s primary display" hidden></canvas>
+        <div id="clickGuide">
+          <div><h2 id="clickTitle">View only</h2><p id="clickHelp"></p></div>
+          <button id="screenNext" class="primary" hidden></button>
+        </div>
+        <div id="frameBar">
+          <span id="frameStatus" role="status"></span>
+          <button id="target" class="primary" hidden>Target one click</button>
+        </div>
+        <canvas id="frame" aria-label="Other computer’s primary display" aria-describedby="frameStatus" hidden></canvas>
       </div>
     </section>
     <section id="send" hidden>
@@ -228,14 +247,14 @@
           <li>Allow local network access on both computers.</li>
           <li>If discovery fails, enter the Mac’s IPv4 address in Glidepair on Windows.</li>
           <li>Compare the entire code on both screens. Confirm only if they match.</li>
-          <li>Select Allow control on each computer to switch at the screen edge.</li>
+          <li>Choose Edge switching in Desk on both computers. Select Allow control on each.</li>
         </ol>
       </div>
       <div id="voice" class="row"><h2>Use Skydive on the Mac</h2>
         <p>Start Skydive in the ChatGPT desktop app. Try “In Glidepair, open Screens.”</p>
         <p>Skydive can see what you display. Keep private work off screen. Confirm control and transfers yourself.</p>
       </div>
-      <p><a href="notices.txt" target="_blank" rel="noopener noreferrer">Third-party notices</a> · Glidepair 0.5.0</p>
+      <p><a href="notices.txt" target="_blank" rel="noopener noreferrer">Third-party notices</a> · Glidepair 0.6.0</p>
     </section>
   </div>
   <div id="error" role="alert" hidden></div>

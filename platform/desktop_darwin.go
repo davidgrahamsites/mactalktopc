@@ -9,6 +9,10 @@ enum { GPStop, GPMove, GPButton, GPWheel, GPKey };
 typedef struct { int protectedSession, running, accessibility, monitoring, post; } GPInputAccess;
 GPInputAccess gpInputAccess(void);
 void gpRun(void);
+void gpRefreshForwarding(void);
+int gpPointerPosition(double *x, double *y);
+int gpInputNeutral(void);
+int gpReleased(int kind, int value);
 int gpReady(void);
 void gpRequest(void);
 int gpUnlocked(void);
@@ -30,10 +34,55 @@ import (
 
 var onPhysical func(Event) bool
 
-// Run belongs on the original locked OS thread. Only the main run loop calls back.
+// Run belongs on the original locked OS thread. The tap delivers input on
+// that thread. The pointer monitor can also request a local stop.
 func Run(handler func(Event) bool) {
 	onPhysical = handler
+	defer watchSource(handler)()
 	C.gpRun()
+}
+
+func refreshForwarding() { C.gpRefreshForwarding() }
+
+//export goGlideForwarding
+func goGlideForwarding() C.int {
+	if sender.hold.Load() != nil {
+		return 1
+	}
+	return 0
+}
+
+func readPointer() (pointerPosition, bool) {
+	var x, y C.double
+	ok := C.gpPointerPosition(&x, &y)
+	return pointerPosition{float64(x), float64(y)}, ok != 0
+}
+
+func canLand(e Event) bool {
+	// Refuse a gap or a disconnected display before Quartz can clamp the move.
+	for _, d := range Displays() {
+		if e.X >= d.X && e.X < d.X+d.W && e.Y >= d.Y && e.Y < d.Y+d.H {
+			return true
+		}
+	}
+	return false
+}
+
+func InputNeutral() bool { return C.gpInputNeutral() != 0 }
+
+// Released checks only a previously refused up event during recovery.
+func Released(e Event) bool {
+	if e.Down {
+		return false
+	}
+	switch e.Kind {
+	case "button":
+		return e.Button >= 1 && e.Button <= 3 && C.gpReleased(C.GPButton, C.int(e.Button-1)) != 0
+	case "key":
+		code, ok := usbToMac[e.Key]
+		return ok && C.gpReleased(C.GPKey, C.int(code)) != 0
+	}
+	return false
 }
 
 func Ready() bool    { return C.gpReady() != 0 }
@@ -81,7 +130,7 @@ func goGlideEvent(kind, x, y, dx, dy, value, down C.int) C.int {
 	default:
 		e.Kind = "stop"
 	}
-	if onPhysical != nil && onPhysical(e) {
+	if onPhysical != nil && (onPhysical(e) || e.Kind == "move" && sender.hold.Load() != nil) {
 		return 1
 	}
 	return 0

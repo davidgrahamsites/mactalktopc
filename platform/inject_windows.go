@@ -26,15 +26,6 @@ type keyboardInput struct {
 
 const glideTag uintptr = 0x474c4450
 
-// Aim at the center of the requested pixel's normalized interval.
-// Keep signed desktop offsets until subtraction.
-func normalizePixel(v, base, size int) (int32, bool) {
-	if size < 1 || size > 65536 || v < base || v >= base+size {
-		return 0, false
-	}
-	return int32(((v-base)*65536 + 32768) / size), true
-}
-
 func Inject(e Event) error {
 	if !Unlocked() {
 		return errors.New("Windows desktop locked")

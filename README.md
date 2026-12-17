@@ -1,6 +1,6 @@
 # Glidepair
 
-Use one mouse and keyboard with your M1 Mac and Windows 11 PC. Keep both Codex jobs running in their own workspaces. See the [desk preview](evidence/desk.png) for a simulated pair.
+Use one mouse and keyboard with your M1 Mac and Windows 11 PC. Keep both Codex jobs running in their own workspaces. Use Glidepair **0.6.0** on both computers for pointer control. Older peers can stay linked while you update.
 
 ## Download for Windows 11 x64
 
@@ -34,8 +34,8 @@ Run `./packaging/build.sh` on Apple silicon with Xcode command line tools and Go
 5. Check all four groups of the code on both screens. Choose **Codes match** on each computer only if the groups agree.
 6. On the Mac, select **Open Accessibility**. Turn on **Glidepair** in **System Settings → Privacy & Security → Accessibility**.
 7. Return to **Desk**. If it asks for **Input Monitoring**, open that page and turn on **Glidepair**. Choose **Quit & Reopen** if asked.
-8. Select **Allow control** on the Mac. Select **Allow control** on Windows. Only allow a computer you trust.
-9. Wait for **Move through the right edge** if the Mac sits on the left. Release all keys and mouse buttons. Move through the middle of the Mac’s right edge. Return through the Windows screen’s left edge. Reverse the directions if you swap the layout.
+8. Select **Desk → Edge switching** on each computer. Select **Allow control** on each computer you trust.
+9. With Windows on the left, wait for **Move through the left edge** on the Mac. Release all keys and mouse buttons. Move through the middle of the Mac’s left edge. Return through the Windows right edge with the same mouse.
 
 If Glidepair is missing from a settings list, click **Show Glidepair in Finder**. Drag the selected app into the permission list. A previous ad hoc build can leave a switch that looks enabled for an older signature. If macOS keeps prompting, remove only the old Glidepair row with **−**. Add the current app from Finder. Turn on the new row. Return to Desk. A password field can pause input. Click outside it before testing.
 
@@ -91,7 +91,15 @@ Get-FileHash -Algorithm SHA256 "$HOME\Downloads\Glidepair.exe"
 
 ## Move across
 
-- Put Windows on the right of the Mac. Select **Swap sides** on the Mac if your PC is on the left. Allow control again after changing sides.
+Select one of three modes. Starting Glidepair leaves control off. An existing layout is kept. New setups place Windows on the left.
+
+- **Edge switching** in Desk moves the mouse and keyboard between computers. Allow control on both. Only the active desktop should receive the shared input. The idle Windows pointer may stay visible.
+- **Local only** in Desk keeps input on each computer. Pairing, Messages and approved clipboard sharing stay available.
+- **Screen clicks** in Screens allows one click on a shared primary display. Share one screen. Choose this mode and **Allow one click** on both computers. On the viewer select **Target one click**. Click the frozen image within four seconds. Moving over it, dragging and typing stay local. A changed image can cancel the click. Check an unconfirmed result on the receiving screen before trying again.
+
+### Edge switching checks
+
+- Use **Swap sides** on the Mac if the drawing is reversed. Allow control again on both after changing sides.
 - Move beyond the outside edge toward the other computer. Move back through the same edge to return. There is no dwell delay. The keyboard follows the pointer.
 - Release keys and mouse buttons before switching. A drag stays on its original computer. Send a file in **Messages**.
 - Each computer keeps its own monitor layout. One outermost vertical edge on each connects the computers. For tied edges, Glidepair prefers the primary display, then a stable display ID. A halfway crossing lands halfway down the destination. Internal monitor boundaries stay local.
@@ -134,7 +142,7 @@ Skydive can see what is displayed on the Mac. This can include a Windows preview
 
 ## View and exchange
 
-- Open **Screens** on the host. Choose **Share screen**. On the Mac, allow screen recording when prompted. Retry after granting access. Open **Screens** on the other computer. Only the primary display streams. Both input grants are required for viewer clicks. Use the shared edge for keyboard control. This is a periodic JPEG preview without audio.
+- Open **Screens** on the host. Choose **Share screen**. On the Mac, allow screen recording when prompted. Retry after granting access. Open **Screens** on the other computer. Only the primary display streams. Viewing starts without click access. Use **Screen clicks** for a single click. Use **Edge switching** for keyboard control. This is a periodic JPEG preview without audio.
 - Use **Send** for one file up to 32 MiB or plain text up to 16 KiB. Accept or decline on the receiver. Files arrive in **Downloads → Glidepair Inbox**. Duplicate filenames receive a number. Use Messages for threads and larger files.
 - The two named requests open the receiver's panel or inbox after acceptance. No arbitrary shell command is offered. An interrupted legacy Send item needs a new offer. Stopping input and screen sharing does not cancel a completed or accepted transfer. Quit to break the connection.
 

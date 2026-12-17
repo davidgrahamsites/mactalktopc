@@ -39,7 +39,62 @@ GPInputAccess gpInputAccess(void) {
     };
 }
 
+// The hide count belongs to this process. Balance only our own successful
+// hide. The tap suppresses physical motion independently of visibility.
+static BOOL cursorHidden;
+static void setCursorHidden(BOOL hide) {
+    if (cursorHidden == hide) return;
+    CGError err = hide ? CGDisplayHideCursor(kCGNullDirectDisplay) :
+                         CGDisplayShowCursor(kCGNullDirectDisplay);
+    if (err == kCGErrorSuccess) cursorHidden = hide;
+}
+
+void gpRefreshForwarding(void) {
+    // Recheck ownership on the main thread. An earlier queued hide must
+    // never override a later return, Escape, lock or disconnection.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        setCursorHidden(running && !sleeping && !protectedSession && goGlideForwarding());
+    });
+}
+
+int gpPointerPosition(double *x, double *y) {
+    if (!running || protectedSession || sleeping || IsSecureEventInputEnabled()) return 0;
+    CGEventRef sample = CGEventCreate(NULL);
+    if (!sample) return 0;
+    CGPoint point = CGEventGetLocation(sample);
+    CFRelease(sample);
+    *x = point.x;
+    *y = point.y;
+    return isfinite(point.x) && isfinite(point.y);
+}
+
+int gpInputNeutral(void) {
+    if (!gpReady() || !gpUnlocked()) return 0;
+    const CGEventFlags modifiers = kCGEventFlagMaskShift | kCGEventFlagMaskControl |
+        kCGEventFlagMaskAlternate | kCGEventFlagMaskCommand | kCGEventFlagMaskSecondaryFn;
+    const CGEventSourceStateID sources[] = {kCGEventSourceStateHIDSystemState,
+                                            kCGEventSourceStateCombinedSessionState};
+    for (int i = 0; i < 2; ++i) {
+        if (CGEventSourceFlagsState(sources[i]) & modifiers) return 0;
+        for (int button = 0; button < 5; ++button) {
+            if (CGEventSourceButtonState(sources[i], button)) return 0;
+        }
+    }
+    return 1;
+}
+
+int gpReleased(int kind, int value) {
+    if (!gpReady() || !gpUnlocked()) return 0;
+    if (kind == GPButton) {
+        return !CGEventSourceButtonState(kCGEventSourceStateHIDSystemState, value) &&
+               !CGEventSourceButtonState(kCGEventSourceStateCombinedSessionState, value);
+    }
+    return kind == GPKey && !CGEventSourceKeyState(kCGEventSourceStateHIDSystemState, value) &&
+           !CGEventSourceKeyState(kCGEventSourceStateCombinedSessionState, value);
+}
+
 static void stopRouting(void) {
+    setCursorHidden(NO);
     goGlideEvent(GPStop, 0, 0, 0, 0, 0, 0);
 }
 
@@ -167,6 +222,7 @@ static void pollSession(void) {
         stopRouting();
     }
     if (!running && !locked) installTap();
+    if (cursorHidden && (!running || locked || !goGlideForwarding())) setCursorHidden(NO);
 }
 
 void gpRun(void) {
@@ -190,6 +246,7 @@ void gpRun(void) {
             pollSession();
         }];
         [NSApp run];
+        setCursorHidden(NO);
     }
 }
 
@@ -212,16 +269,21 @@ static CGEventRef buttonEvent(int index, int down) {
     if (!sample) return NULL;
     CGPoint pos = CGEventGetLocation(sample);
     CFRelease(sample);
-    if (down) buttons |= 1u << index;
-    else buttons &= ~(1u << index);
     CGEventRef event = CGEventCreateMouseEvent(source, down ? press[index] : release[index], pos, index);
+    if (event && down) buttons |= 1u << index;
     if (event) CGEventSetIntegerValueField(event, kCGMouseEventClickState, 1);
     return event;
 }
 
 int gpInject(int kind, int x, int y, int value, int down) {
     bool release = !down && (kind == GPButton || kind == GPKey);
-    if (!release && (!running || protectedSession || sleeping || IsSecureEventInputEnabled())) return 0;
+    // Drop our local drag/modifier state even when the system refuses a
+    // release. The worker records that up for independent recovery checks.
+    if (release && kind == GPKey) sideKeys &= ~sideFlag(value);
+    if (release && kind == GPButton) buttons &= ~(1u << (value-1));
+    if (protectedSession || sleeping || IsSecureEventInputEnabled() ||
+        (!running && !release) || (kind != GPMove && !gpUnlocked()) ||
+        (release && !CGPreflightPostEventAccess())) return 0;
     if (!source) {
         source = CGEventSourceCreate(kCGEventSourceStatePrivate);
         if (!source) return 0;
@@ -230,9 +292,8 @@ int gpInject(int kind, int x, int y, int value, int down) {
     CGEventRef event = NULL;
     switch (kind) {
         case GPKey:
-            if (down) sideKeys |= sideFlag(value);
-            else sideKeys &= ~sideFlag(value);
             event = CGEventCreateKeyboardEvent(source, value, down);
+            if (event && down) sideKeys |= sideFlag(value);
             if (event && sideFlag(value)) CGEventSetType(event, kCGEventFlagsChanged);
             break;
         case GPMove: {

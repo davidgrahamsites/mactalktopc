@@ -127,7 +127,7 @@ export function connectionTools(refresh, report) {
     const u = s.Update
     $('updateControls').hidden = !u
     if (!u) { $('updateState').hidden = true; return }
-    set('updateVersion', 'v' + (u.Current || '0.5.0'))
+    set('updateVersion', 'v' + (u.Current || '0.6.0'))
     const automatic = $('updateAutomatic')
     if (busy !== 'update-auto') automatic.checked = u.Automatic !== false
     const downloading = u.Phase === 'downloading'

@@ -1,7 +1,6 @@
 package app
 
 import (
-	"edges/desk"
 	"edges/exchange"
 	"edges/link"
 	"edges/platform"
@@ -143,23 +142,22 @@ func (s *Session) action(a Action) error {
 		if s.view.Online {
 			s.send(message{T: "halt"})
 		}
+	case "mode":
+		return s.changeMode(v)
 	case "arm":
-		if !s.view.Online || !s.view.Ready || !desk.Valid(s.Desk.Here) || !desk.Valid(s.Desk.There) {
-			return errors.New("check connection, screens and input permissions")
+		if v != s.view.PointerMode {
+			return errors.New("the pointer mode changed. Check the selected mode first")
 		}
-		s.Desk.Home()
-		s.epoch++
-		s.Desk.Grant = s.epoch
-		s.view.Notice = ""
-		s.publish()
+		return s.arm()
 	case "share":
 		if !s.view.Online {
 			return errors.New("pair first")
 		}
 		if s.sharing != 0 {
 			s.sharing = 0
-			s.viewerDown = time.Time{}
-			s.Desk.Home()
+			if s.view.PointerMode == screensMode {
+				s.disarm()
+			}
 		} else {
 			if !platform.Unlocked() {
 				return errors.New("unlock the screen first")
@@ -207,8 +205,8 @@ func (s *Session) snapshot() View {
 	v.Left = s.Desk.Left
 	v.Sharing = s.sharing != 0
 	v.Viewing = s.watch != 0
-	v.Armed = s.Desk.Grant != 0
-	v.OtherArmed = s.Desk.Remote != 0
+	v.Armed = s.grant() != 0
+	v.OtherArmed = s.pointer.peerGrant != 0
 	if it := s.incoming; it != nil && !it.Accepted {
 		offer := it.Offer
 		v.Offer = &offer

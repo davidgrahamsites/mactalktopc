@@ -138,6 +138,9 @@ func chunks(p *link.Peer, m message, b []byte, active func() bool) {
 func (s *Session) capture(p *link.Peer, epoch uint64) {
 	active := func() bool { s.mu.Lock(); defer s.mu.Unlock(); return s.peer == p && s.sharing == epoch }
 	for active() {
+		s.mu.Lock()
+		grant, peerGrant := s.pointer.screenGrant, s.pointer.peerGrant
+		s.mu.Unlock()
 		b, e := platform.Capture()
 		if e != nil || len(b) > 4<<20 || len(b) == 0 {
 			s.mu.Lock()
@@ -147,7 +150,8 @@ func (s *Session) capture(p *link.Peer, epoch uint64) {
 			s.mu.Unlock()
 			return
 		}
-		chunks(p, message{T: "frame", Share: epoch}, b, active)
+		id := s.captured(epoch, grant, peerGrant, b)
+		chunks(p, message{T: "frame", Share: epoch, Frame: id}, b, active)
 		time.Sleep(90 * time.Millisecond)
 	}
 }

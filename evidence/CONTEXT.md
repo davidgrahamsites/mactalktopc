@@ -27,3 +27,7 @@ Check media-clipboard.md for 0.4.0. Compare the packaged Windows SHA-256 to the 
 See mac-access.md for Mac 0.4.1. Verify the actual app signature, the selected permission step, both control grants and physical movement separately.
 
 See updates.md for 0.5.0. Distinguish mock update tests, local package checks and public downloads.
+
+Use [pointer-modes.md](pointer-modes.md) for routing probes, mechanism sources and mode reviews. Keep a physical test separate from the two simulated routers.
+
+See [0.6.0 checks](pointer-release.md) for the two improvement reviews and build evidence. The earlier pointer-modes.md describes the starting build.

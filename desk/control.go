@@ -1,138 +1,204 @@
 package desk
 
-type Packet struct {
-	Op    string
-	Grant uint64
-	E     Event
-}
+import "time"
+
+// The session serializes all calls, including the completion passed to Verify.
+// Apply queues ordinary input. Verify queues a move and reports whether the
+// adapter actually reached its destination. Neither blocks the physical hook.
 type Control struct {
-	Mac, Left         bool
-	Here, There       []Display
-	Grant, Remote     uint64
-	Mode              string
-	Send              func(Packet)
-	Apply             func(Event) bool
-	Reset             func()
-	fresh             bool
-	X, Y              int
-	physical, forward map[int]bool
+	Mac, Left     bool
+	Here, There   []Display
+	Grant, Remote uint64
+	Mode          string
+	Send          func(Packet)
+	Apply         func(Event) bool
+	Verify        func(Event, func(bool)) bool
+	Reset         func()
+	Forward       func(bool)
+	Fail          func()
+	X, Y          int
+
+	physical, forward, discard map[int]bool
+	trip                       *handoff
+	next, last, lastGrant      uint64
+	blocked                    bool
 }
 
 func (c *Control) right() bool { return c.Mac == c.Left }
+
 func (c *Control) Active() bool {
 	return c.Grant != 0 && c.Remote != 0 && Valid(c.Here) && Valid(c.There)
 }
-func (c *Control) Home() {
-	c.Mode = "local"
-	c.forward = nil
-	c.Reset()
+
+func (c *Control) Origin() bool { return c.trip != nil && c.trip.outbound }
+
+func (c *Control) Expired(now time.Time) bool {
+	t := c.trip
+	return t != nil && !t.deadline.IsZero() && !now.Before(t.deadline)
 }
-func (c *Control) Stop()                   { c.Grant = 0; c.physical = nil; c.Home() }
-func (c *Control) send(op string, e Event) { c.Send(Packet{op, c.Remote, e}) }
+
+func (c *Control) Home() {
+	sending := c.Origin()
+	if sending && len(c.forward) > 0 {
+		// The destination owns these releases. Reset releases them there.
+		// Their physical repeats and ups must not leak into a local app.
+		c.discard = c.forward
+	}
+	c.trip = nil
+	c.forward = nil
+	c.Mode = "local"
+	if sending && c.Forward != nil {
+		c.Forward(false)
+	}
+	if c.Reset != nil {
+		c.Reset()
+	}
+}
+
+func (c *Control) Stop() {
+	c.Grant = 0
+	c.Home()
+}
+
+func code(e Event) int {
+	switch e.Kind {
+	case "key":
+		return e.Key
+	case "button":
+		return -e.Button
+	}
+	return 0
+}
+
 func held(m map[int]bool, e Event) map[int]bool {
-	if m == nil {
-		m = make(map[int]bool)
-	}
-	k := e.Key
-	if e.Kind == "button" {
-		k = -e.Button
-	} else if e.Kind != "key" {
-		return m
-	}
-	if e.Down {
-		m[k] = true
-	} else {
-		delete(m, k)
+	if k := code(e); k != 0 {
+		if e.Down {
+			if m == nil {
+				m = make(map[int]bool)
+			}
+			m[k] = true
+		} else {
+			delete(m, k)
+		}
 	}
 	return m
 }
+
 func (c *Control) Physical(e Event) (consume, stop bool) {
 	if e.Kind == "stop" {
 		return false, true
 	}
-	if !c.Active() {
-		c.physical = nil
-		return false, false
-	}
+	// Physical state outlives a grant. In particular, arming during a drag
+	// must not invent a new press on the destination.
 	c.physical = held(c.physical, e)
+	if k := code(e); c.discard[k] {
+		if !e.Down {
+			delete(c.discard, k)
+		}
+		return true, false
+	}
+	if !c.Active() {
+		return false, c.trip != nil
+	}
 	if e.Kind == "key" && e.Key == 41 && e.Down && c.Mode != "local" {
 		return true, true
 	}
-	if c.Mode == "receiving" {
-		if e.Kind == "button" || e.Kind == "key" || e.Kind == "move" && (e.DX != 0 || e.DY != 0) {
-			return false, true
+	if c.Mode == "local" {
+		return c.local(e)
+	}
+	if !c.current() || c.Expired(time.Now()) {
+		return false, true
+	}
+	if !c.Origin() {
+		// A real action at the destination has priority. Tagged events
+		// never enter this path. Ignore zero movement from a stationary mouse.
+		return false, e.Kind != "move" || e.DX != 0 || e.DY != 0
+	}
+	switch c.Mode {
+	case "pending", "returning":
+		return c.wait(e)
+	case "sending":
+		if e.Kind == "move" {
+			c.motion(e.DX, e.DY)
+		} else {
+			c.forward = held(c.forward, e)
+			c.send("input", e)
+		}
+		return true, false
+	}
+	return false, true
+}
+
+func (c *Control) local(e Event) (bool, bool) {
+	if e.Kind != "move" {
+		return false, false
+	}
+	right := c.right()
+	d := outer(c.Here, right)
+	if c.blocked {
+		// Two simultaneous attempts must meet a fresh edge, even if
+		// the OS continues reporting clamped coordinates at the old edge.
+		if right && e.X < side(d, true) || !right && e.X > d.X {
+			c.blocked = false
 		}
 		return false, false
 	}
-	local := outer(c.Here, c.right())
-	remote := outer(c.There, !c.right())
-	if c.Mode == "local" {
-		if e.Kind != "move" || len(c.physical) > 0 || !crossing(local, c.right(), e.X, e.Y, e.DX) {
-			return false, false
-		}
-		c.X, c.Y = landing(local, remote, e.Y, !c.right())
-		c.fresh = true
-		c.Mode = "sending"
-		c.send("enter", Event{Kind: "move", X: c.X, Y: c.Y})
-		return true, false
+	if len(c.physical) != 0 || !crossing(d, right, e.X, e.Y, e.DX) {
+		return false, false
 	}
-	if e.Kind == "move" {
-		dx, dy := clamp(e.DX, -8192, 8192), clamp(e.DY, -8192, 8192)
-		reverse := c.fresh && ((c.right() && dx < 0) || (!c.right() && dx > 0))
-		if dx != 0 {
-			c.fresh = false
-		}
-		if len(c.forward) == 0 && inside(remote, c.X, c.Y) && (reverse || crossing(remote, !c.right(), c.X+dx, c.Y+dy, dx)) {
-			x, y := landing(remote, local, c.Y+dy, c.right())
-			c.send("leave", Event{})
-			c.Home()
-			if !c.Apply(Event{Kind: "move", X: x, Y: y}) {
-				return false, true
-			}
-			return true, false
-		}
-		c.X, c.Y = move(c.There, c.X, c.Y, dx, dy)
-		e.X = c.X
-		e.Y = c.Y
-	} else if e.Kind == "key" || e.Kind == "button" {
-		c.forward = held(c.forward, e)
+	c.next++
+	c.begin(c.next, true)
+	c.X, c.Y = landing(d, outer(c.There, !right), e.Y, !right)
+	if c.Forward != nil {
+		c.Forward(true)
 	}
-	c.send("input", e)
+	c.send("enter", c.position())
 	return true, false
 }
-func (c *Control) Receive(p Packet) bool {
-	if !c.Active() || p.Grant != c.Grant {
-		return true
+
+func (c *Control) wait(e Event) (bool, bool) {
+	outboundRight := c.right()
+	returning := c.Mode == "returning"
+	if returning {
+		outboundRight = !outboundRight
 	}
-	switch p.Op {
-	case "enter":
-		if c.Mode == "sending" && c.Mac {
-			return true
-		}
-		if p.E.Kind != "move" || len(c.physical) > 0 {
-			return false
-		}
-		c.Home()
-		c.Mode = "receiving"
-	case "leave":
-		if c.Mode == "receiving" {
-			c.Home()
-		}
-		return true
-	case "input":
-		if c.Mode != "receiving" {
-			return true
-		}
-	default:
-		return false
+	if e.Kind != "move" || outboundRight && e.DX < 0 || !outboundRight && e.DX > 0 {
+		c.cancel()
+		// A click, wheel, key or reversal stays local. A canceled return
+		// has already handed off control and requires fresh grants.
+		return false, returning
 	}
-	return c.deliver(p.E)
+	if !returning {
+		t := c.trip
+		t.dx = clamp(t.dx+clamp(e.DX, -8192, 8192), -8192, 8192)
+		t.dy = clamp(t.dy+clamp(e.DY, -8192, 8192), -8192, 8192)
+	}
+	return true, false
 }
+
+func (c *Control) position() Event { return Event{Kind: "move", X: c.X, Y: c.Y} }
+
+func (c *Control) motion(dx, dy int) {
+	dx, dy = clamp(dx, -8192, 8192), clamp(dy, -8192, 8192)
+	right := !c.right()
+	remote := outer(c.There, right)
+	if len(c.forward) == 0 && inside(remote, c.X, c.Y) && crossing(remote, right, c.X+dx, c.Y+dy, dx) {
+		c.X, c.Y = side(remote, right), c.Y+dy
+		c.Mode = "returning"
+		c.trip.deadline = time.Now().Add(transitionLimit)
+		c.send("leave", c.position())
+		return
+	}
+	c.X, c.Y = move(c.There, c.X, c.Y, dx, dy)
+	c.send("input", c.position())
+}
+
 func (c *Control) deliver(e Event) bool {
 	switch e.Kind {
 	case "move":
 		for _, d := range c.Here {
 			if inside(d, e.X, e.Y) {
+				c.X, c.Y = e.X, e.Y
 				return c.Apply(e)
 			}
 		}
@@ -152,28 +218,22 @@ func (c *Control) deliver(e Event) bool {
 	default:
 		return false
 	}
+	c.forward = held(c.forward, e)
 	return c.Apply(e)
 }
 
-// Point accepts normalized panel coordinates only for the primary screen.
-func (c *Control) Point(p Packet) bool {
-	if !c.Active() || p.Grant != c.Grant || c.Mode != "local" {
-		return true
+// Point refuses the legacy viewer route. Target only maps coordinates.
+// The app owns the separate single-use confirmation and click.
+func (c *Control) Point(Packet) bool { return false }
+
+func Target(displays []Display, x, y int) (Event, bool) {
+	if !Valid(displays) || x < 0 || x > 10000 || y < 0 || y > 10000 {
+		return Event{}, false
 	}
-	e := p.E
-	if e.X < 0 || e.X > 10000 || e.Y < 0 || e.Y > 10000 || e.Button < 0 || e.Button > 3 {
-		return false
-	}
-	for _, d := range c.Here {
+	for _, d := range displays {
 		if d.Primary {
-			if !c.deliver(Event{Kind: "move", X: d.X + e.X*(d.W-1)/10000, Y: d.Y + e.Y*(d.H-1)/10000}) {
-				return false
-			}
-			if e.Button != 0 {
-				return c.deliver(Event{Kind: "button", Button: e.Button, Down: e.Down})
-			}
-			return true
+			return Event{Kind: "move", X: d.X + x*(d.W-1)/10000, Y: d.Y + y*(d.H-1)/10000}, true
 		}
 	}
-	return false
+	return Event{}, false
 }
